@@ -1,12 +1,9 @@
-// peaceful-os-app-router — Academy link/MIME repair (2026-10-04)
-// Base: live version 100b508d-4dfc-4d1a-8778-28750a8f235a (unchanged host map, headers, proxy logic).
-// Change (narrow): (1) academy.peacefulmotors.com/video-studio proxies the existing video-studio function;
-// (2) academy-host HTML documents are served as text/html with the same CSP the zone header rule
-//     already applies to "/" (Supabase returns HTML as text/plain + sandbox CSP on non-root paths);
-// (3) in HTML documents from owner/tech/academy hosts, raw supabase.co links to the Academy and
-//     Video Studio (which render as source text on phones) are pointed at academy.peacefulmotors.com.
-// API (?api=...), JSON, non-GET, and all other hosts/paths are passed through exactly as before.
+// peaceful-os-app-router — Academy/App static pricing pages (2026-12-07)
+// Base: live version with academy link/MIME repair (2026-10-04).
+// Change: serve static maroon pricing HTML for academy.peacefulmotors.com/plans
+// and app.peacefulmotors.com/pricing from jsDelivr (GitHub raw), free CDN.
 var SUPABASE_BASE = "https://xsqjskbcmsjzkumbsrti.supabase.co/functions/v1";
+var GHPAGES = "https://cdn.jsdelivr.net/gh/PeacefulMotors/Peeaceful-os-and-website@main";
 var HOST_TO_FUNCTION = {
   "inspect.peacefulmotors.com": "inspect",
   "owner.peacefulmotors.com": "owner-app",
@@ -16,14 +13,22 @@ var HOST_TO_FUNCTION = {
   "schedule.peacefulmotors.com": "scheduler",
   "customers.peacefulmotors.com": "customer-database-app",
   "contacts.peacefulmotors.com": "customer-database-app",
-  "academy.peacefulmotors.com": "shop-app-academy"
+  "academy.peacefulmotors.com": "shop-app-academy",
+  "app.peacefulmotors.com": "peaceful-motors-app"
 };
 var ACADEMY_HOST = "academy.peacefulmotors.com";
+var APP_HOST = "app.peacefulmotors.com";
 var ACADEMY_PATH_TO_FUNCTION = { "/video-studio": "video-studio", "/video-studio/": "video-studio" };
+var STATIC_PAGES = {
+  "academy.peacefulmotors.com:/plans": GHPAGES + "/academy/plans/index.html",
+  "academy.peacefulmotors.com:/plans/": GHPAGES + "/academy/plans/index.html",
+  "app.peacefulmotors.com:/pricing": GHPAGES + "/app/pricing/index.html",
+  "app.peacefulmotors.com:/pricing/": GHPAGES + "/app/pricing/index.html"
+};
 var LINK_REWRITE_HOSTS = new Set(["owner.peacefulmotors.com", "tech.peacefulmotors.com", ACADEMY_HOST]);
 var RAW_ACADEMY = SUPABASE_BASE + "/shop-app-academy";
 var RAW_VIDEO = SUPABASE_BASE + "/video-studio";
-var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://vpic.nhtsa.dot.gov; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://peacefulmotors.com; media-src 'self' data: blob:; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://vpic.nhtsa.dot.gov; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 function securityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -41,6 +46,18 @@ function rewriteAcademyLinks(text) {
 var worker_default = {
   async fetch(request) {
     const incoming = new URL(request.url);
+    const staticKey = incoming.hostname + ":" + incoming.hostname;
+    const staticKey2 = incoming.hostname + ":" + incoming.pathname;
+    if (STATIC_PAGES[staticKey2] && request.method === "GET") {
+      try {
+        const upstream = await fetch(STATIC_PAGES[staticKey2], { headers: { "User-Agent": "PeacefulOSRouter/1.0" } });
+        if (upstream.ok) {
+          const text = await upstream.text();
+          const headers = securityHeaders(new Headers({ "content-type": "text/html; charset=utf-8", "content-security-policy": APP_HTML_CSP }));
+          return new Response(text, { status: 200, headers });
+        }
+      } catch (e) { /* fall through to proxy */ }
+    }
     let fn = HOST_TO_FUNCTION[incoming.hostname];
     if (!fn) {
       return new Response("Peaceful OS route not configured", {
@@ -49,7 +66,7 @@ var worker_default = {
       });
     }
     const isAcademy = incoming.hostname === ACADEMY_HOST;
-    if (isAcademy && ACADEMY_PATH_TO_FUNCTION[incoming.pathname]) fn = ACADEMY_PATH_TO_FUNCTION[incoming.pathname];
+    if (isAcademy && ACADEMY_PATH_TO_FUNCTION[incoming.hostname]) fn = ACADEMY_PATH_TO_FUNCTION[incoming.hostname];
     const upstream = new URL(`${SUPABASE_BASE}/${fn}`);
     upstream.search = incoming.search;
     const init = {
@@ -60,7 +77,9 @@ var worker_default = {
     init.headers.set("X-Forwarded-Host", incoming.hostname);
     init.headers.set("X-Peaceful-Edge", "cloudflare");
     init.headers.delete("host");
-    if (!["GET", "HEAD"].includes(request.method)) {
+    if (["GET", "HEAD"].includes(request.method)) {
+      /* no body */
+    } else {
       init.body = request.body;
     }
     let response;
@@ -93,7 +112,7 @@ var worker_default = {
       headers
     });
   }
-};
+;
 export {
   worker_default as default
 };
