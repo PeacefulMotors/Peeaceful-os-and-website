@@ -220,7 +220,7 @@ a{color:var(--maroon)}
 <header class="site-header">
   <a class="brand" href="https://peacefulmotors.com/" aria-label="Peaceful Motors home"><span class="brand-crop"><img src="https://peacefulmotors.com/assets/peaceful-motors-logo.webp" alt="Peaceful Motors"></span></a>
   <span class="brand-tag">Inspect</span>
-  <nav class="pubnav" aria-label="Primary"><a href="#services" onclick="return goTo('services')">Inspections</a><a href="#how" onclick="return goTo('how')">How it works</a><a href="#careers" onclick="return goTo('careers')">Careers</a><a href="https://peacefulmotors.com/">Peaceful Motors</a><a class="nav-book" href="https://inspects.peacefulmotors.com/book">Book</a></nav>
+  <nav class="pubnav" aria-label="Primary"><a href="#services" onclick="return goTo('services')">Inspections</a><a href="#how" onclick="return goTo('how')">How it works</a><a href="#careers" onclick="return goTo('careers')">Careers</a><a href="https://peacefulmotors.com/">Peaceful Motors</a><a class="nav-book" href="/book">Book</a></nav>
   <span class="hdr-right"><span id="shopName">Greater St. Louis</span><button type="button" id="outBtn" class="ghost hide">Sign out</button></span>
 </header>
 <div class="wrap">
@@ -238,7 +238,7 @@ a{color:var(--maroon)}
       <h1>Know the car before you buy it.</h1>
       <p class="lede">Peaceful Inspect is a mobile inspection service from Peaceful Motors. We come to the car, wherever it sits in Greater St. Louis, and explain what we find in plain language. A real shop, not a faceless network.</p>
       <div class="hero-actions">
-        <a class="btn" id="homePayPpi" href="https://inspects.peacefulmotors.com/book?service=standard_ppi">Book & pay $199 PPI</a>
+        <a class="btn" id="homePayPpi" href="/book?service=standard_ppi">Book &amp; pay $199 PPI</a>
         <button type="button" class="secondary" onclick="showPublic('publicRequest')">Request an inspection first</button>
         <a class="btn secondary" href="tel:+13149197456">Call 314-919-7456</a>
       </div>
@@ -249,12 +249,12 @@ a{color:var(--maroon)}
   <div class="trust-strip" role="list" aria-label="Peaceful Inspect standards"><div role="listitem"><b>We come to the car</b><span>Any seller lot or driveway in Greater St. Louis.</span></div><div role="listitem"><b>Plain-language findings</b><span>Talk it through with your inspector.</span></div><div role="listitem"><b>Photo documentation</b><span>Findings stay with the inspection record.</span></div><div role="listitem"><b>No on-site upsell</b><span>Repairs are quoted separately and honestly.</span></div></div>
 
   <div class="sec" id="services">
-    <p class="eyebrow">Inspections & prices</p>
+    <p class="eyebrow">Inspections &amp; prices</p>
     <h2>Choose your inspection.</h2>
     <p class="lede">Published customer prices. Pick a type to pay by Stripe checkout, or request an inspection first and we will follow up.</p>
     <div class="price-grid">${Object.entries(PAY_MAP).map(([k,v])=>'<div class="price-row"><span>'+k+'</span><strong>$'+(v.cents/100)+'</strong></div>').join('')}</div>
     <div class="pay-pick">
-      <label for="homePayPick">Choose inspection type & pay</label>
+      <label for="homePayPick">Choose inspection type &amp; pay</label>
       <select id="homePayPick">
         <option value="">Select a type</option>
         ${Object.entries(PAY_MAP).map(([k,v])=>'<option value="'+v.url+'">'+k+' - $'+(v.cents/100)+'</option>').join('')}
@@ -267,7 +267,7 @@ a{color:var(--maroon)}
     <p class="eyebrow">How it works</p>
     <h2>Three simple steps.</h2>
     <div class="steps">
-      <div class="step"><span class="n">1</span><h3>Choose & book</h3><p>Pick the inspection type, pay by Stripe or send a request, and tell us where the car is.</p></div>
+      <div class="step"><span class="n">1</span><h3>Choose &amp; book</h3><p>Pick the inspection type, pay by Stripe or send a request, and tell us where the car is.</p></div>
       <div class="step"><span class="n">2</span><h3>We come to you</h3><p>Your inspector meets you or the seller at the car and documents what they find with photos.</p></div>
       <div class="step"><span class="n">3</span><h3>Plain-language report</h3><p>You get clear findings. If you want repairs, that is a separate estimate you can say no to.</p></div>
     </div>
@@ -296,7 +296,7 @@ a{color:var(--maroon)}
           <option value="inspector">Inspector (mobile inspections)</option>
           <option value="office">Office / service advisor</option>
         </select>
-        <label for="jaTrade">Trade & ASE certifications</label>
+        <label for="jaTrade">Trade &amp; ASE certifications</label>
         <textarea id="jaTrade" name="trade_certs" maxlength="600" placeholder="e.g. Diesel tech, ASE A1&ndash;A8, brakes, electrical, body"></textarea>
         <label for="jaYears">Years of experience</label>
         <input id="jaYears" name="years_experience" type="number" min="0" max="70" step="0.5" inputmode="decimal" placeholder="e.g. 8">
@@ -359,7 +359,7 @@ a{color:var(--maroon)}
   <div id="reqOk" class="card okbox hide">
     <h3>Request received</h3>
     <p>Thank you. Peaceful Motors will follow up to confirm the details before anything is charged.</p>
-    <p id="reqPayWrap" class="hide"><a class="btn greenBtn" id="reqPayPpi" href="https://inspects.peacefulmotors.com/book">Book & pay $199 to confirm</a></p>
+    <p id="reqPayWrap" class="hide"><a class="btn greenBtn" id="reqPayPpi" href="/book">Book &amp; pay $199 to confirm</a></p>
     <button type="button" onclick="showPublic('publicHome')">Back to home</button>
   </div>
 </section>
@@ -491,7 +491,7 @@ a{color:var(--maroon)}
         <div><label>VIN</label><input id="vin" maxlength="17" autocapitalize="characters"></div>
         <div><label>Job ID</label><input id="jobid" placeholder="TEST / NON-CUSTOMER job UUID"></div>
       </div>
-      <h3 class="sectionTitle">Condition & concern</h3>
+      <h3 class="sectionTitle">Condition &amp; concern</h3>
       <div class="grid">
         <div>
           <label>Overall vehicle condition</label>
@@ -524,7 +524,7 @@ a{color:var(--maroon)}
       <div id="items"></div>
     </div>
     <div class="card">
-      <h2>Road test & media</h2>
+      <h2>Road test &amp; media</h2>
       <label>Road test performed?</label>
       <select id="road">
         <option value="">Not applicable / not decided</option>
@@ -558,7 +558,7 @@ a{color:var(--maroon)}
       <input class="testev" type="file" accept="image/*" data-stage="qc" data-caption="TEST - final-QC (NON-CUSTOMER)">
     </div>
     <div class="card">
-      <h2>Findings & customer report</h2>
+      <h2>Findings &amp; customer report</h2>
       <label>Overall result</label>
       <select id="overall">
         <option value="pass">Pass</option>
@@ -574,7 +574,7 @@ a{color:var(--maroon)}
       <p class="legal">The report documents observed conditions at the time of inspection and is not a guarantee against future failure. Do not copy third-party branded forms or private customer information into Peaceful Inspect.</p>
     </div>
     <div class="stickySave">
-      <button type="button" class="greenBtn" onclick="saveInspection()">Save & Complete</button>
+      <button type="button" class="greenBtn" onclick="saveInspection()">Save &amp; Complete</button>
       <button type="button" class="secondary" onclick="show('dash')">Save Later / Exit</button>
     </div>
     <div id="afterSave" class="card hide">
@@ -598,7 +598,7 @@ a{color:var(--maroon)}
 const SB='${SB}',PUB='${PUB}',PAY='${PAY}',PAY_MAP=${JSON.stringify(PAY_MAP)},FN=SB+'/functions/v1/inspect',REPORT=SB+'/functions/v1/inspection-report';
 let token=localStorage.getItem('peaceful_token')||'',boot=null,template=[],recoveryToken='',recoveryRefresh='';
 const $=id=>document.getElementById(id);
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(x){$('toast').textContent=x;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2500)}
 function showPublic(id){
   $('app').classList.add('hide');
@@ -828,7 +828,7 @@ async function sendRequest(){
     $('requestForm').classList.add('hide');
     $('reqOk').classList.remove('hide');
     const payWrap=$('reqPayWrap'); const payA=$('reqPayPpi'); const spec=PAY_MAP[need];
-    if(payWrap&&payA&&spec){payA.href='https://inspects.peacefulmotors.com/book?service='+encodeURIComponent(spec.key==='compact_car'?'standard_ppi':spec.key);payA.textContent='Book & pay $'+(spec.cents/100)+' to confirm';payWrap.classList.remove('hide')}
+    if(payWrap&&payA&&spec){payA.href='/book?service='+encodeURIComponent(spec.key==='compact_car'?'standard_ppi':spec.key);payA.textContent='Book & pay $'+(spec.cents/100)+' to confirm';payWrap.classList.remove('hide')}
     else if(payWrap) payWrap.classList.add('hide');
   }catch(e){err.textContent=e.message||'Could not send request'}
 }

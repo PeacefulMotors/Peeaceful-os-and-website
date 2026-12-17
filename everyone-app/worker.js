@@ -17,6 +17,12 @@ var HOST_TO_FUNCTION = {
   "beta.peacefulmotors.com": "peaceful-os-public"
 };
 var INSPECTS_HOST = "inspects.peacefulmotors.com";
+var INSPECT_HOST = "inspect.peacefulmotors.com";
+// Booking paths on inspect.peacefulmotors.com are served by inspect-public (same booking form as inspects).
+var INSPECT_BOOKING_PATHS = [/^\/book(\/.*)?$/, /^\/confirmed(\/.*)?$/, /^\/booking\/confirmed$/, /^\/api\/book(\/.*)?$/, /^\/api\/booking-status$/];
+function isInspectBookingPath(pathname) {
+  return INSPECT_BOOKING_PATHS.some(function (re) { return re.test(pathname); });
+}
 var PATH_PASSTHROUGH_HOSTS = new Set([INSPECTS_HOST]);
 var ACADEMY_HOST = "academy.peacefulmotors.com";
 var APP_HOST = "app.peacefulmotors.com";
@@ -83,6 +89,8 @@ var worker_default = {
     }
 
     let fn = HOST_TO_FUNCTION[incoming.hostname];
+    const inspectBooking = incoming.hostname === INSPECT_HOST && isInspectBookingPath(incoming.pathname);
+    if (inspectBooking) fn = "inspect-public";
     if (!fn) {
       return new Response("Peaceful OS route not configured", {
         status: 404,
@@ -95,7 +103,7 @@ var worker_default = {
       fn = ACADEMY_PATH_TO_FUNCTION[incoming.pathname];
     }
 
-    const passPath = PATH_PASSTHROUGH_HOSTS.has(incoming.hostname) && incoming.pathname !== "/"
+    const passPath = (PATH_PASSTHROUGH_HOSTS.has(incoming.hostname) || inspectBooking) && incoming.pathname !== "/"
       ? incoming.pathname
       : "";
     const upstream = new URL(`${SUPABASE_BASE}/${fn}${passPath}`);
@@ -137,7 +145,7 @@ var worker_default = {
         return new Response(text, { status: response.status, statusText: response.statusText, headers });
       }
       headers.set("content-type", "text/html; charset=utf-8");
-      if (isAcademy || isInspects || !headers.has("content-security-policy")) {
+      if (isAcademy || isInspects || inspectBooking || !headers.has("content-security-policy")) {
         headers.set("content-security-policy", APP_HTML_CSP);
       }
       headers.delete("content-length");
