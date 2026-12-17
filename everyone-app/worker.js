@@ -4,6 +4,7 @@
 // and app.peacefulmotors.com/pricing from jsDelivr (GitHub raw), free CDN.
 var SUPABASE_BASE = "https://xsqjskbcmsjzkumbsrti.supabase.co/functions/v1";
 var GHPAGES = "https://cdn.jsdelivr.net/gh/PeacefulMotors/Peeaceful-os-and-website@main";
+var GHSHOP = "https://cdn.jsdelivr.net/gh/PeacefulMotors/peaceful-motors-shop@main";
 var HOST_TO_FUNCTION = {
   "inspect.peacefulmotors.com": "inspect",
   "owner.peacefulmotors.com": "owner-app",
@@ -23,12 +24,14 @@ var STATIC_PAGES = {
   "academy.peacefulmotors.com:/plans": GHPAGES + "/academy/plans/index.html",
   "academy.peacefulmotors.com:/plans/": GHPAGES + "/academy/plans/index.html",
   "app.peacefulmotors.com:/pricing": GHPAGES + "/app/pricing/index.html",
-  "app.peacefulmotors.com:/pricing/": GHPAGES + "/app/pricing/index.html"
+  "app.peacefulmotors.com:/pricing/": GHPAGES + "/app/pricing/index.html",
+  "app.peacefulmotors.com:/estimate": GHSHOP + "/estimate-builder.html",
+  "app.peacefulmotors.com:/estimate/": GHSHOP + "/estimate-builder.html"
 };
-var LINK_REWRITE_HOSTS = new Set(["owner.peacefulmotors.com", "tech.peacefulmotors.com", ACADEMY_HOST]);
+var LINK_REWRITE_HOSTS = new Set(["owner.peacefulmotors.com", "tech.peacefulmotors.com", ACADEMY_HOST, APP_HOST, "customer.peacefulmotors.com"]);
 var RAW_ACADEMY = SUPABASE_BASE + "/shop-app-academy";
 var RAW_VIDEO = SUPABASE_BASE + "/video-studio";
-var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://peacefulmotors.com; media-src 'self' data: blob:; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://vpic.nhtsa.dot.gov; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://peacefulmotors.com https://*.r2.dev; media-src 'self' data: blob: https://*.r2.dev; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://*.r2.dev https://vpic.nhtsa.dot.gov; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 function securityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -46,7 +49,6 @@ function rewriteAcademyLinks(text) {
 var worker_default = {
   async fetch(request) {
     const incoming = new URL(request.url);
-    const staticKey = incoming.hostname + ":" + incoming.hostname;
     const staticKey2 = incoming.hostname + ":" + incoming.pathname;
     if (STATIC_PAGES[staticKey2] && request.method === "GET") {
       try {
@@ -112,7 +114,7 @@ var worker_default = {
       headers
     });
   }
-;
+};
 export {
   worker_default as default
 };
