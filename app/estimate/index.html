@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6c030d">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Peaceful Motors Estimate Builder</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --maroon:#6c030d;--maroon-dk:#4f020a;--maroon-lt:#f4e7e3;
+  --cream:#fbf8f5;--stone:#e9e3dc;--line:#d8d0c7;--card:#ffffff;
+  --ink:#211c1a;--charcoal:#2c2927;--muted:#6e6661;--ok:#3d5a2a;--warn:#8a5a14;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;accent-color:var(--maroon);padding-bottom:96px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--ink);margin:0 0 6px}
+h1{font-size:22px}h2{font-size:19px}h3{font-size:16px}
+a{color:var(--maroon)}
+::selection{background:var(--maroon-lt);color:var(--ink)}
+:focus-visible{outline:3px solid var(--maroon);outline-offset:2px}
+header.top{background:var(--maroon);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header.top .brand{display:flex;align-items:center;gap:10px}
+header.top .mark{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--maroon);display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:16px;letter-spacing:.5px}
+header.top h1{color:#fff;font-size:18px;margin:0}
+header.top .sub{font-size:12px;opacity:.85}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+header.top .pill{color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.grid2{grid-template-columns:1.35fr 1fr}.wrap{padding:18px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--stone);padding-bottom:8px;margin-bottom:10px}
+.step{font:700 11px/1 -apple-system,sans-serif;color:var(--maroon);letter-spacing:1px;text-transform:uppercase}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{width:100%;min-height:46px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--maroon);outline:2px solid var(--maroon-lt)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:420px){.row3{grid-template-columns:1fr 1fr}}
+button,.btn{min-height:46px;font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--charcoal);background:var(--charcoal);color:#fff;padding:10px 14px;cursor:pointer}
+button.primary{background:var(--maroon);border-color:var(--maroon)}
+button.primary:hover{background:var(--maroon-dk)}
+button.ghost{background:#fff;color:var(--maroon);border-color:var(--maroon)}
+button.small{min-height:40px;padding:8px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.inline{display:flex;gap:8px;align-items:flex-end}
+.inline>*:first-child{flex:1}
+.muted{color:var(--muted);font-size:13px}
+.note{background:var(--stone);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--charcoal)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);background:var(--cream)}
+.msg{font-size:14px;margin-top:8px;min-height:1em}
+.msg.err{color:var(--maroon);font-weight:700}
+.msg.ok{color:var(--ok);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.chip b{color:var(--maroon)}
+.chip:hover{border-color:var(--maroon)}
+.results{max-height:420px;overflow:auto;margin-top:8px}
+.res{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--stone);padding:10px 0}
+.res .t{font-weight:600}
+.lines .ln{border-top:1px solid var(--stone);padding:10px 0}
+.ln .head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ln .kind{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--maroon)}
+.ln .math{font-variant-numeric:tabular-nums;font-weight:700}
+.ln .edit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.ln .edit input{min-height:42px;padding:8px}
+@media(max-width:520px){.ln .edit{grid-template-columns:1fr 1fr}}
+.x{background:#fff;color:var(--maroon);border:1px solid var(--line);min-height:40px;padding:6px 12px}
+.totals td{padding:5px 0;font-variant-numeric:tabular-nums}
+.totals td:last-child{text-align:right;font-weight:700}
+.totals tr.grand td{border-top:2px solid var(--maroon);padding-top:10px;font-size:20px;color:var(--maroon);font-family:Georgia,serif}
+.totals{width:100%;border-collapse:collapse}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--charcoal);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+.sticky .lbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+.sticky .amt{font-family:Georgia,serif;font-size:24px;font-weight:700}
+.sticky button{background:var(--maroon);border-color:var(--maroon)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.photos figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--cream);font-size:11px}
+.photos img{width:100%;height:90px;object-fit:cover;display:block}
+.photos figcaption{padding:4px 6px;color:var(--muted)}
+.hidden{display:none!important}
+footer.foot{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media print{
+  header.top{position:static}
+  .sticky,.noprint,button,.chips,.results,#authCard,#laborCard,#partsCard,#quickCard,#photoInput{display:none!important}
+  body{background:#fff;padding:0}.card{border:none;padding:6px 0}
+  .ln .edit{display:none}
+}
+</style>
+</head>
+<body>
+<!--
+  Peaceful Motors Estimate Builder (single file, front-end only).
+  Data: shop database via the public anon key; row level security decides what each user may read or write.
+  Vehicle lookup: NHTSA vPIC public API.
+  This page never sends email, text, or any message. Print / PDF only.
+-->
+<script>
+/* ===================== CONFIG ===================== */
+const CONFIG = {
+  SUPABASE_URL: 'https://xsqjskbcmsjzkumbsrti.supabase.co',
+  /* Public publishable (anon) key, same key the live Estimate Workbench page embeds. Not a secret. */
+  SUPABASE_ANON_KEY: 'sb_publishable_rBiDWcgl42rwm87-zR7gLg_4Myuek_4',
+  PHOTO_BUCKET: 'job-photos',
+  PHOTO_MAX_BYTES: 8 * 1024 * 1024,
+  JOB_SOURCE: 'estimate-builder',
+  DRAFT_KEY: 'pm_estimate_builder_draft_v1',
+  VPIC: 'https://vpic.nhtsa.dot.gov/api/vehicles'
+};
+/* Posted prices. Source: https://peacefulmotors.com/prices (read 7 Dec 2026). Do not edit without checking that page. */
+const POSTED = {
+  laborRates: [
+    {key:'standard', label:'Standard labor', rate:150, note:'Domestic and mainstream import'},
+    {key:'european', label:'European', rate:175, note:'BMW, Mercedes, Audi, VW, Volvo, Porsche'},
+    {key:'diesel', label:'Diesel / commercial', rate:195, note:'2-hour minimum, $390 floor'},
+    {key:'diesel_ah', label:'Diesel after hours / weekends / holidays', rate:265, note:''},
+    {key:'exotic', label:'Exotic', rate:275, note:''},
+    {key:'small', label:'Small engine', rate:80, note:''}
+  ],
+  afterHoursUplift: 0.40,          /* "Most eligible after-hours work adds 40% labor. Diesel uses $265/hr." */
+  dieselMinHours: 2, dieselFloor: 390,
+  services: [
+    {group:'Diagnostics', name:'Diagnostic Level 1 (up to 1 hr)', price:165},
+    {group:'Diagnostics', name:'Diagnostic Level 2 (up to 2 hr)', price:295},
+    {group:'Diagnostics', name:'Diagnostic Level 3 (up to 3 hr)', price:495},
+    {group:'Diagnostics', name:'Diagnostic credit (related repair approved)', price:-40},
+    {group:'Inspections', name:'Standard PPI', price:199},
+    {group:'Inspections', name:'EV / Hybrid PPI', price:219},
+    {group:'Inspections', name:'Exotic PPI', price:279},
+    {group:'Inspections', name:'Classic PPI', price:289},
+    {group:'Inspections', name:'RV PPI', price:399},
+    {group:'Install', name:'Dash cam installation (install only, from)', price:129},
+    {group:'Travel', name:'Travel 30 to 45 driving miles', price:40},
+    {group:'Travel', name:'Travel 45 to 50 driving miles', price:80}
+  ]
+};
+const EURO_MAKES = ['BMW','MERCEDES-BENZ','MERCEDES','AUDI','VOLKSWAGEN','VW','VOLVO','PORSCHE','MINI'];
+const EXOTIC_MAKES = ['FERRARI','LAMBORGHINI','MCLAREN','BENTLEY','ROLLS-ROYCE','ASTON MARTIN','MASERATI','LOTUS','BUGATTI'];
+</script>
+
+<header class="top">
+  <div class="brand"><div class="mark">PM</div><div><h1>Peaceful Motors</h1><div class="sub">Estimate Builder</div></div></div>
+  <span class="pill" id="authPill">Signed out</span>
+</header>
+
+<main class="wrap">
+  <div class="note noprint" id="testBanner">Testing build. Estimates only, nothing is sent to anyone. Draft saves on this device automatically.</div>
+  <div style="height:12px"></div>
+  <div class="grid2">
+  <div>
+    <!-- VEHICLE -->
+    <section class="card" id="vehicleCard">
+      <h2><span><span class="step">Step 1</span><br>Vehicle</span></h2>
+      <label for="vin">VIN (fills year, make, model)</label>
+      <div class="inline"><input id="vin" maxlength="17" autocapitalize="characters" autocomplete="off" placeholder="17 characters"><button class="primary" id="vinBtn" type="button">Decode</button></div>
+      <div class="msg" id="vinMsg"></div>
+      <div class="row3">
+        <div><label for="year">Year</label><select id="year"></select></div>
+        <div><label for="make">Make</label><input id="make" list="makeList" autocomplete="off" placeholder="Start typing"><datalist id="makeList"></datalist></div>
+        <div><label for="model">Model</label><select id="model"><option value="">Pick year + make</option></select></div>
+      </div>
+      <div class="row3">
+        <div><label for="engine">Engine / trim</label><input id="engine" autocomplete="off"></div>
+        <div><label for="plate">Plate</label><input id="plate" autocapitalize="characters" autocomplete="off"></div>
+        <div><label for="odometer">Odometer</label><input id="odometer" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="msg" id="ymmMsg"></div>
+    </section>
+
+    <!-- CUSTOMER -->
+    <section class="card" id="customerCard">
+      <h2><span><span class="step">Step 2</span><br>Customer</span></h2>
+      <div class="row"><div><label for="custName">Name</label><input id="custName" autocomplete="off"></div>
+      <div><label for="custPhone">Phone</label><input id="custPhone" type="tel" inputmode="tel" autocomplete="off"></div></div>
+      <div class="row"><div><label for="custEmail">Email</label><input id="custEmail" type="email" autocomplete="off"></div>
+      <div><label for="custAddress">Address / service location</label><input id="custAddress" autocomplete="off"></div></div>
+      <label for="complaint">Concern / job title</label><input id="complaint" autocomplete="off" placeholder="Example: brakes grinding, front">
+    </section>
+
+    <!-- LABOR -->
+    <section class="card" id="laborCard">
+      <h2><span><span class="step">Step 3</span><br>Labor guide</span></h2>
+      <div id="laborGate" class="note">Labor guide hours are for shop staff. Sign in below to search hours. Signed out, you can still browse operation names.</div>
+      <label for="laborQ">Search operation (uses the vehicle above when set)</label>
+      <input id="laborQ" autocomplete="off" placeholder="Example: brake pads, alternator, water pump">
+      <div class="msg" id="laborMsg"></div>
+      <div class="results" id="laborResults"></div>
+      <button class="ghost small" type="button" id="addLaborManual" style="margin-top:8px">+ Manual labor line</button>
+    </section>
+
+    <!-- QUICK ADD -->
+    <section class="card" id="quickCard">
+      <h2><span><span class="step">Step 4</span><br>Posted services</span><span class="muted">From posted prices</span></h2>
+      <div id="quickChips"></div>
+    </section>
+
+    <!-- PARTS -->
+    <section class="card" id="partsCard">
+      <h2><span><span class="step">Step 5</span><br>Parts</span></h2>
+      <div class="empty" id="partsEmpty"><b>Parts lookup unavailable, add parts manually.</b><br><span class="muted">Live catalog search is offline right now. Manual lines save the same way.</span></div>
+      <div class="row" style="margin-top:6px"><div><label for="pNum">Part #</label><input id="pNum" autocomplete="off"></div><div><label for="pDesc">Description</label><input id="pDesc" autocomplete="off"></div></div>
+      <div class="row3"><div><label for="pQty">Qty</label><input id="pQty" type="number" inputmode="decimal" step="0.01" value="1"></div><div><label for="pCost">Cost each</label><input id="pCost" type="number" inputmode="decimal" step="0.01"></div><div><label for="pPrice">Price each</label><input id="pPrice" type="number" inputmode="decimal" step="0.01"></div></div>
+      <button class="primary" type="button" id="addPart" style="margin-top:10px;width:100%">Add part line</button>
+      <div class="msg" id="partMsg"></div>
+    </section>
+
+    <!-- PHOTOS -->
+    <section class="card" id="photoCard">
+      <h2><span><span class="step">Step 6</span><br>Photos</span><span class="muted">8 MB max each</span></h2>
+      <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" capture="environment" multiple>
+      <div class="msg" id="photoMsg"></div>
+      <div class="photos" id="photoGrid"></div>
+      <div class="muted" id="photoNote">Photos upload to the shop with the estimate when you save while signed in. Until then they stay on this device and are not kept after a reload.</div>
+    </section>
+  </div>
+
+  <div>
+    <!-- RATES -->
+    <section class="card" id="rateCard">
+      <h2><span><span class="step">Step 7</span><br>Rates and fees</span></h2>
+      <label for="rateKey">Labor rate</label><select id="rateKey"></select>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600;min-height:44px"><input type="checkbox" id="afterHours" style="width:22px;min-height:22px"> After hours (adds 40% labor; diesel uses $265/hr)</label>
+      <div class="row"><div><label for="taxPct">Tax % (parts)</label><input id="taxPct" type="number" inputmode="decimal" step="0.001" value="0"></div>
+      <div><label for="supplies">Shop supplies / fees $</label><input id="supplies" type="number" inputmode="decimal" step="0.01" value="0"></div></div>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600;min-height:44px"><input type="checkbox" id="taxLabor" style="width:22px;min-height:22px"> Also tax labor and services</label>
+      <label for="discount">Discount $</label><input id="discount" type="number" inputmode="decimal" step="0.01" value="0">
+      <div class="muted" id="rateNote"></div>
+    </section>
+
+    <!-- LINES + TOTALS -->
+    <section class="card" id="estimateCard">
+      <h2><span>ESTIMATE</span><span class="muted" id="draftStamp"></span></h2>
+      <div id="printHead" class="muted"></div>
+      <div class="lines" id="lines"></div>
+      <div class="empty" id="linesEmpty">No lines yet. Add labor, posted services, or parts.</div>
+      <table class="totals" id="totals"></table>
+      <label for="notes">Notes</label><textarea id="notes" placeholder="Visible on the printed estimate"></textarea>
+      <p class="muted">Estimate only. Parts, taxes, sublet work, approved travel, and written supplemental work are separate when applicable. Exact scope is confirmed in writing before work begins.</p>
+    </section>
+
+    <!-- SAVE -->
+    <section class="card noprint" id="saveCard">
+      <h2><span>Save</span></h2>
+      <button class="primary" type="button" id="saveBtn" style="width:100%">Save to shop</button>
+      <div class="msg" id="saveMsg"></div>
+      <div class="row" style="margin-top:10px"><button class="ghost" type="button" id="printBtn">Print / PDF</button><button class="ghost" type="button" id="newBtn">New draft</button></div>
+    </section>
+
+    <!-- AUTH -->
+    <section class="card noprint" id="authCard">
+      <h2><span>Staff sign in</span></h2>
+      <div id="authForm">
+        <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+        <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+        <button class="primary" type="button" id="signinBtn" style="width:100%;margin-top:10px">Sign in</button>
+      </div>
+      <div id="authInfo" class="hidden"><div id="authWho" class="muted"></div><button class="ghost small" type="button" id="signoutBtn" style="margin-top:8px">Sign out</button></div>
+      <div class="msg" id="authMsg"></div>
+    </section>
+  </div>
+  </div>
+  <footer class="foot">Peaceful Motors. An Ease of Mind is Simply Divine. 314-919-7456</footer>
+</main>
+
+<div class="sticky noprint">
+  <div><div class="lbl">Estimate total</div><div class="amt" id="stickyTotal">$0.00</div></div>
+  <button type="button" id="stickySave">Save</button>
+</div>
+
+<script>
+/* ===================== APP ===================== */
+const $ = id => document.getElementById(id);
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(Number(n) || 0).toFixed(2);
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'\x26amp;','<':'\x26lt;','>':'\x26gt;','"':'\x26quot;',"'":'\x26#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+function setMsg(id, text, kind){ const el = $(id); el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+let sb = null;
+try { sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); } catch (e) { console.warn('client unavailable', e); }
+let SESSION = null, WORKSPACE = null;
+const PHOTO_FILES = new Map(); /* in-memory files waiting for upload, keyed by photo id */
+
+/* ---------- state ---------- */
+const FIELDS = ['vin','year','make','model','engine','plate','odometer','custName','custPhone','custEmail','custAddress','complaint','rateKey','taxPct','supplies','discount','notes'];
+const CHECKS = ['afterHours','taxLabor'];
+let STATE = freshState();
+function freshState(){ return { draftId: uid(), fields: { rateKey:'standard', taxPct:'0', supplies:'0', discount:'0' }, checks:{}, lines: [], photos: [], saved: null, rateTouched:false, updatedAt: null }; }
+
+/* ---------- autosave ---------- */
+let saveTimer = null;
+function persist(){ clearTimeout(saveTimer); saveTimer = setTimeout(persistNow, 250); }
+function persistNow(){
+  FIELDS.forEach(f => STATE.fields[f] = $(f).value);
+  CHECKS.forEach(c => STATE.checks[c] = $(c).checked);
+  STATE.updatedAt = new Date().toISOString();
+  const copy = Object.assign({}, STATE, { photos: STATE.photos.filter(p => p.path).map(p => ({id:p.id,name:p.name,size:p.size,path:p.path,status:p.status})) });
+  try { localStorage.setItem(CONFIG.DRAFT_KEY, JSON.stringify(copy)); $('draftStamp').textContent = 'Draft saved ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
+  catch (e) { $('draftStamp').textContent = 'Draft not saved (storage full)'; }
+}
+function restore(){
+  try { const raw = localStorage.getItem(CONFIG.DRAFT_KEY); if (!raw) return false; const s = JSON.parse(raw); if (!s || !s.draftId) return false; STATE = Object.assign(freshState(), s); return true; }
+  catch (e) { return false; }
+}
+function applyFields(){
+  FIELDS.forEach(f => { if (STATE.fields[f] !== undefined && f !== 'model') $(f).value = STATE.fields[f]; });
+  CHECKS.forEach(c => $(c).checked = !!STATE.checks[c]);
+  if (STATE.fields.model) { const o = document.createElement('option'); o.value = o.textContent = STATE.fields.model; $('model').appendChild(o); $('model').value = STATE.fields.model; }
+}
+
+/* ---------- rates ---------- */
+function rateInfo(){
+  const key = $('rateKey').value || 'standard';
+  const base = (POSTED.laborRates.find(r => r.key === key) || POSTED.laborRates[0]);
+  let rate = base.rate, why = base.label + ' ' + money(base.rate) + '/hr';
+  if ($('afterHours').checked) {
+    if (key === 'diesel' || key === 'diesel_ah') { rate = 265; why = 'Diesel after hours ' + money(265) + '/hr'; }
+    else { rate = r2(base.rate * (1 + POSTED.afterHoursUplift)); why = base.label + ' ' + money(base.rate) + ' x 1.40 after hours = ' + money(rate) + '/hr'; }
+  }
+  return { key, rate, why, base };
+}
+function suggestRateForMake(make){
+  if (STATE.rateTouched) return;
+  const m = String(make || '').toUpperCase().trim();
+  let key = 'standard';
+  if (EURO_MAKES.includes(m)) key = 'european';
+  else if (EXOTIC_MAKES.includes(m)) key = 'exotic';
+  if ($('rateKey').value !== key) { $('rateKey').value = key; setMsg('ymmMsg', key === 'standard' ? '' : 'Rate set to ' + (key === 'european' ? 'European $175/hr' : 'Exotic $275/hr') + ' for ' + make + '. Change it in Rates if needed.'); render(); }
+}
+
+/* ---------- lines ---------- */
+function addLine(l){ if (STATE.saved) { setMsg('saveMsg', 'This draft is already saved to the shop. Start a new draft or edit it in the Workbench.', 'err'); return; } STATE.lines.push(Object.assign({ id: uid() }, l)); render(); persist(); }
+function lineAmount(l, rate){
+  if (l.kind === 'labor') return r2(num(l.hours) * rate);
+  return r2(num(l.qty) * num(l.price));
+}
+function calc(){
+  const { rate, key } = rateInfo();
+  let labor = 0, laborHours = 0, parts = 0, partsCost = 0, services = 0;
+  STATE.lines.forEach(l => {
+    const a = lineAmount(l, rate);
+    if (l.kind === 'labor') { labor += a; laborHours += num(l.hours); }
+    else if (l.kind === 'part') { parts += a; partsCost += num(l.qty) * num(l.cost); }
+    else services += a;
+  });
+  labor = r2(labor); parts = r2(parts); services = r2(services);
+  let dieselAdj = 0;
+  if ((key === 'diesel') && laborHours > 0 && labor < POSTED.dieselFloor) dieselAdj = r2(POSTED.dieselFloor - labor);
+  const fees = r2(num($('supplies').value));
+  const taxPct = num($('taxPct').value);
+  const taxBase = parts + ($('taxLabor').checked ? labor + dieselAdj + Math.max(0, services) : 0);
+  const tax = r2(taxBase * taxPct / 100);
+  const discount = r2(Math.abs(num($('discount').value)));
+  const total = r2(labor + dieselAdj + services + parts + fees + tax - discount);
+  return { rate, labor, laborHours: r2(laborHours), dieselAdj, parts, partsCost: r2(partsCost), services, fees, taxPct, taxBase: r2(taxBase), tax, discount, total };
+}
+function render(){
+  const ri = rateInfo(); const t = calc();
+  $('rateNote').textContent = 'Effective labor rate: ' + ri.why + (ri.base.note ? '. ' + ri.base.note : '');
+  const html = STATE.lines.map(l => {
+    const a = lineAmount(l, ri.rate);
+    let math, edit;
+    if (l.kind === 'labor') {
+      math = num(l.hours).toFixed(2) + ' h x ' + money(ri.rate) + ' = ' + money(a);
+      edit = '<div><label>Hours</label><input data-id="'+l.id+'" data-k="hours" type="number" inputmode="decimal" step="0.1" value="'+esc(l.hours)+'"></div>';
+    } else if (l.kind === 'part') {
+      math = num(l.qty) + ' x ' + money(l.price) + ' = ' + money(a);
+      edit = '<div><label>Qty</label><input data-id="'+l.id+'" data-k="qty" type="number" inputmode="decimal" step="0.01" value="'+esc(l.qty)+'"></div><div><label>Cost</label><input data-id="'+l.id+'" data-k="cost" type="number" inputmode="decimal" step="0.01" value="'+esc(l.cost)+'"></div><div><label>Price</label><input data-id="'+l.id+'" data-k="price" type="number" inputmode="decimal" step="0.01" value="'+esc(l.price)+'"></div>';
+    } else {
+      math = num(l.qty) + ' x ' + money(l.price) + ' = ' + money(a);
+      edit = '<div><label>Qty</label><input data-id="'+l.id+'" data-k="qty" type="number" inputmode="decimal" step="1" value="'+esc(l.qty)+'"></div>';
+    }
+    const kindLabel = l.kind === 'labor' ? 'Labor' : l.kind === 'part' ? 'Part' + (l.partNo ? ' #' + esc(l.partNo) : '') : 'Posted service';
+    return '<div class="ln"><div class="head"><div><div class="kind">'+kindLabel+'</div><div>'+esc(l.desc)+'</div>'+(l.ref ? '<div class="muted">'+esc(l.ref)+'</div>' : '')+'<div class="math">'+math+'</div></div><button class="x noprint" type="button" data-del="'+l.id+'" aria-label="Remove line">Remove</button></div><div class="edit noprint">'+edit+'</div></div>';
+  }).join('');
+  $('lines').innerHTML = html;
+  $('linesEmpty').classList.toggle('hidden', STATE.lines.length > 0);
+  let rows = '';
+  rows += '<tr><td>Labor ('+t.laborHours.toFixed(2)+' h x '+money(t.rate)+')</td><td>'+money(t.labor)+'</td></tr>';
+  if (t.dieselAdj) rows += '<tr><td>Diesel 2 h minimum ($390 floor) adjustment</td><td>'+money(t.dieselAdj)+'</td></tr>';
+  rows += '<tr><td>Posted services</td><td>'+money(t.services)+'</td></tr>';
+  rows += '<tr><td>Parts</td><td>'+money(t.parts)+'</td></tr>';
+  rows += '<tr><td>Shop supplies / fees</td><td>'+money(t.fees)+'</td></tr>';
+  rows += '<tr><td>Tax ('+t.taxPct+'% of '+money(t.taxBase)+')</td><td>'+money(t.tax)+'</td></tr>';
+  if (t.discount) rows += '<tr><td>Discount</td><td>-'+money(t.discount)+'</td></tr>';
+  rows += '<tr class="grand"><td>ESTIMATE TOTAL</td><td id="grandTotal">'+money(t.total)+'</td></tr>';
+  $('totals').innerHTML = rows;
+  $('stickyTotal').textContent = money(t.total);
+  const veh = [$('year').value, $('make').value, $('model').value].filter(Boolean).join(' ');
+  $('printHead').textContent = [ $('custName').value, veh, $('vin').value ? 'VIN ' + $('vin').value : '', new Date().toLocaleDateString() ].filter(Boolean).join('  |  ');
+  const saved = STATE.saved;
+  $('saveBtn').disabled = !!saved; $('stickySave').disabled = !!saved;
+  if (saved) setMsg('saveMsg', 'Saved to shop as estimate ' + (saved.estimateNumber || '') + ' (job ' + saved.jobId.slice(0,8) + '). Shop total ' + money(saved.total) + '. Edit further in the Workbench.', 'ok');
+}
+$('lines').addEventListener('input', e => {
+  const id = e.target.dataset.id, k = e.target.dataset.k; if (!id) return;
+  const l = STATE.lines.find(x => x.id === id); if (!l) return;
+  l[k] = e.target.value; const t = calc();
+  const ri = rateInfo(); const a = lineAmount(l, ri.rate);
+  const box = e.target.closest('.ln').querySelector('.math');
+  box.textContent = l.kind === 'labor' ? num(l.hours).toFixed(2) + ' h x ' + money(ri.rate) + ' = ' + money(a) : num(l.qty) + ' x ' + money(l.price) + ' = ' + money(a);
+  renderTotalsOnly(); persist();
+});
+function renderTotalsOnly(){ const lines = $('lines'); const focused = document.activeElement; const saveFocus = focused && lines.contains(focused) ? [focused.dataset.id, focused.dataset.k, focused.selectionStart] : null; const html = $('lines').innerHTML; render(); if (saveFocus) { const el = lines.querySelector('input[data-id="'+saveFocus[0]+'"][data-k="'+saveFocus[1]+'"]'); if (el) { el.focus(); try { el.setSelectionRange(saveFocus[2], saveFocus[2]); } catch(_){} } } }
+$('lines').addEventListener('click', e => { const id = e.target.dataset.del; if (!id) return; if (STATE.saved) return; STATE.lines = STATE.lines.filter(l => l.id !== id); render(); persist(); });
+
+/* ---------- vehicle (vPIC) ---------- */
+function fillYears(){ const y = new Date().getFullYear() + 1; let h = '<option value="">Year</option>'; for (let i = y; i >= 1981; i--) h += '<option>'+i+'</option>'; $('year').innerHTML = h; }
+async function loadMakes(){
+  const cacheKey = 'pm_vpic_makes_v1';
+  try { const c = JSON.parse(localStorage.getItem(cacheKey) || 'null'); if (c && c.t > Date.now() - 7*864e5 && c.m.length) { setMakes(c.m); return; } } catch (_){}
+  try {
+    const types = ['car','truck','multipurpose passenger vehicle (mpv)'];
+    const all = new Set();
+    const res = await Promise.all(types.map(t => fetch(CONFIG.VPIC + '/GetMakesForVehicleType/' + encodeURIComponent(t) + '?format=json').then(r => r.json()).catch(() => ({Results:[]}))));
+    res.forEach(j => (j.Results || []).forEach(m => m.MakeName && all.add(m.MakeName.trim().toUpperCase())));
+    const list = [...all].sort();
+    if (list.length) { setMakes(list); try { localStorage.setItem(cacheKey, JSON.stringify({t:Date.now(), m:list})); } catch(_){} }
+    else setMsg('ymmMsg', 'Make list unavailable offline. Type the make.', 'err');
+  } catch (e) { setMsg('ymmMsg', 'Make list unavailable offline. Type the make.', 'err'); }
+}
+function setMakes(list){ $('makeList').innerHTML = list.map(m => '<option value="'+esc(m)+'">').join(''); }
+let modelReq = 0, lastModelKey = '';
+async function loadModels(keep){
+  const y = $('year').value, mk = $('make').value.trim();
+  if (!y || !mk) { $('model').innerHTML = '<option value="">Pick year + make</option>'; return; }
+  const lk = y + '|' + mk.toUpperCase();
+  if (!keep && lk === lastModelKey && $('model').options.length > 1) return; /* same year + make: keep the current list and pick */
+  lastModelKey = lk;
+  const my = ++modelReq;
+  $('model').innerHTML = keep ? '<option>' + esc(keep) + '</option>' : '<option value="">Loading models...</option>';
+  if (keep) $('model').value = keep;
+  try {
+    const j = await fetch(CONFIG.VPIC + '/GetModelsForMakeYear/make/' + encodeURIComponent(mk) + '/modelyear/' + y + '?format=json').then(r => r.json());
+    if (my !== modelReq) return;
+    const models = [...new Set((j.Results || []).map(m => String(m.Model_Name || '').trim()).filter(Boolean))].sort();
+    let h = '<option value="">' + (models.length ? 'Model (' + models.length + ')' : 'No models found') + '</option>' + models.map(m => '<option>' + esc(m) + '</option>').join('');
+    if (keep && !models.includes(keep)) h += '<option>' + esc(keep) + '</option>';
+    $('model').innerHTML = h;
+    if (keep) $('model').value = keep;
+  } catch (e) {
+    $('model').innerHTML = '<option value="">Models unavailable offline</option>' + (keep ? '<option>' + esc(keep) + '</option>' : '');
+    if (keep) $('model').value = keep;
+  }
+}
+async function decodeVin(){
+  const vin = $('vin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  $('vin').value = vin;
+  if (vin.length !== 17) { setMsg('vinMsg', 'VIN must be 17 characters (you have ' + vin.length + ').', 'err'); return; }
+  setMsg('vinMsg', 'Decoding...');
+  try {
+    const j = await fetch(CONFIG.VPIC + '/DecodeVinValues/' + vin + '?format=json').then(r => r.json());
+    const v = (j.Results || [])[0] || {};
+    if (!v.ModelYear || !v.Make) { setMsg('vinMsg', 'VIN could not be decoded. Check the characters or pick year, make, model below.', 'err'); return; }
+    $('year').value = v.ModelYear; $('make').value = String(v.Make).toUpperCase();
+    const eng = [v.Trim, v.DisplacementL ? Number(v.DisplacementL).toFixed(1) + 'L' : '', v.EngineCylinders ? v.EngineCylinders + ' cyl' : '', v.FuelTypePrimary].filter(Boolean).join(' ');
+    if (eng) $('engine').value = eng;
+    await loadModels(v.Model || '');
+    setMsg('vinMsg', 'Decoded: ' + [v.ModelYear, v.Make, v.Model].filter(Boolean).join(' '), 'ok');
+    suggestRateForMake(v.Make); render(); persist();
+  } catch (e) { setMsg('vinMsg', 'No signal for VIN decode. Pick year, make, model below; the VIN is kept.', 'err'); }
+}
+
+/* ---------- labor guide ---------- */
+let laborTimer = null, laborReq = 0;
+function laborSearchSoon(){ clearTimeout(laborTimer); laborTimer = setTimeout(laborSearch, 400); }
+async function laborSearch(){
+  const q = $('laborQ').value.trim();
+  if (q.length < 2) { $('laborResults').innerHTML = ''; setMsg('laborMsg', ''); return; }
+  if (!sb) { setMsg('laborMsg', 'Shop database unavailable (no signal).', 'err'); return; }
+  const my = ++laborReq;
+  setMsg('laborMsg', 'Searching...');
+  const y = parseInt($('year').value) || null, mk = $('make').value.trim() || null, md = $('model').value.trim() || null;
+  if (SESSION) {
+    /* Existing shop rail: search_labor_times RPC (signed-in only, server-side limit 60). Show the top 25. */
+    /* An unscoped search across all 779k rows times out, so the guide needs at least the make (year + make is fastest). */
+    if (!mk) { setMsg('laborMsg', 'Pick the vehicle first (VIN or year + make) so the labor guide can search it.', 'err'); $('laborResults').innerHTML = ''; return; }
+    let { data, error } = await sb.rpc('search_labor_times', { p_year: y, p_make: mk, p_model: md, p_query: q });
+    if (!error && md && !(data || []).length) ({ data, error } = await sb.rpc('search_labor_times', { p_year: y, p_make: mk, p_model: null, p_query: q })); /* model names can differ between sources */
+    if (my !== laborReq) return;
+    if (error) { setMsg('laborMsg', 'Labor search failed: ' + error.message, 'err'); return; }
+    const rows = (data || []).slice(0, 25);
+    setMsg('laborMsg', rows.length ? rows.length + ' result' + (rows.length > 1 ? 's' : '') + (y || mk || md ? ' for ' + [y, mk, md].filter(Boolean).join(' ') : '') : 'No labor guide match. Try fewer words or clear the model.');
+    $('laborResults').innerHTML = rows.map((r, i) => '<div class="res"><div><div class="t">'+esc(r.procedure_name)+'</div><div class="muted">'+esc([r.vehicle_year, r.vehicle_make, r.vehicle_model, r.submodel, r.engine].filter(Boolean).join(' '))+(r.system ? ' | ' + esc(r.system) : '')+(r.verified ? ' | verified' : '')+'</div></div><div style="text-align:right"><div class="math">'+Number(r.flat_rate_hours||0).toFixed(2)+' h</div><button class="primary small" type="button" data-lab="'+i+'">Add</button></div></div>').join('');
+    $('laborResults').dataset.rows = JSON.stringify(rows);
+  } else {
+    /* Signed out: labor hours are staff-only by row level security. Operation names are public. */
+    let qq = sb.from('procedures').select('name,system,category').or('name.ilike.%' + q.replace(/[%,()]/g, ' ') + '%,system.ilike.%' + q.replace(/[%,()]/g, ' ') + '%').order('name').limit(25);
+    const { data, error } = await qq;
+    if (my !== laborReq) return;
+    if (error) { setMsg('laborMsg', 'Search failed: ' + error.message, 'err'); return; }
+    setMsg('laborMsg', (data || []).length ? 'Operation names only. Sign in to see guide hours, or add with your own hours.' : 'No operation match.');
+    $('laborResults').innerHTML = (data || []).map((r, i) => '<div class="res"><div><div class="t">'+esc(r.name)+'</div><div class="muted">'+esc([r.system, r.category].filter(Boolean).join(' | '))+'</div></div><div><button class="ghost small" type="button" data-proc="'+i+'">Add, set hours</button></div></div>').join('');
+    $('laborResults').dataset.rows = JSON.stringify(data || []);
+  }
+}
+$('laborResults').addEventListener('click', e => {
+  const rows = JSON.parse($('laborResults').dataset.rows || '[]');
+  if (e.target.dataset.lab !== undefined) { const r = rows[+e.target.dataset.lab]; addLine({ kind:'labor', desc: r.procedure_name, hours: Number(r.flat_rate_hours || 0), ref: 'Labor guide: ' + [r.vehicle_year, r.vehicle_make, r.vehicle_model].filter(Boolean).join(' ') + (r.source_provider ? ' (' + r.source_provider + ')' : '') }); }
+  if (e.target.dataset.proc !== undefined) { const r = rows[+e.target.dataset.proc]; addLine({ kind:'labor', desc: r.name, hours: 1, ref: 'Hours entered by hand' }); }
+});
+
+/* ---------- quick add ---------- */
+function renderQuick(){
+  const groups = {};
+  POSTED.services.forEach((s, i) => (groups[s.group] = groups[s.group] || []).push([s, i]));
+  $('quickChips').innerHTML = Object.keys(groups).map(g => '<div class="muted" style="margin:8px 0 4px;font-weight:700">'+esc(g)+'</div><div class="chips">' + groups[g].map(([s, i]) => '<button class="chip" type="button" data-svc="'+i+'">'+esc(s.name)+' <b>'+money(s.price)+'</b></button>').join('') + '</div>').join('');
+}
+$('quickChips').addEventListener('click', e => { const b = e.target.closest('[data-svc]'); if (!b) return; const s = POSTED.services[+b.dataset.svc]; addLine({ kind:'service', desc: s.name, qty: 1, price: s.price, ref: 'Posted price' }); });
+
+/* ---------- parts ---------- */
+$('addPart').addEventListener('click', () => {
+  const desc = $('pDesc').value.trim(), price = $('pPrice').value;
+  if (!desc) { setMsg('partMsg', 'Add a description.', 'err'); return; }
+  if (price === '' || num(price) < 0) { setMsg('partMsg', 'Add a price each (0 or more).', 'err'); return; }
+  addLine({ kind:'part', partNo: $('pNum').value.trim(), desc, qty: num($('pQty').value) || 1, cost: num($('pCost').value), price: num(price) });
+  ['pNum','pDesc','pCost','pPrice'].forEach(f => $(f).value = ''); $('pQty').value = '1'; setMsg('partMsg', 'Part added.', 'ok');
+});
+$('addLaborManual').addEventListener('click', () => { const d = $('laborQ').value.trim() || 'Labor'; addLine({ kind:'labor', desc: d, hours: 1, ref: 'Hours entered by hand' }); });
+
+/* ---------- photos ---------- */
+$('photoInput').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const bad = [];
+  for (const f of files) {
+    if (f.size > CONFIG.PHOTO_MAX_BYTES) { bad.push(f.name + ' is ' + (f.size / 1048576).toFixed(1) + ' MB'); continue; }
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { bad.push(f.name + ' is not a JPG, PNG, or WebP photo'); continue; }
+    const p = { id: uid(), name: f.name, size: f.size, status: 'local', url: URL.createObjectURL(f) };
+    PHOTO_FILES.set(p.id, f); STATE.photos.push(p);
+    if (STATE.saved && SESSION) await uploadPhoto(p, STATE.saved.jobId);
+  }
+  if (bad.length) setMsg('photoMsg', 'Not added (8 MB max per photo): ' + bad.join('; ') + '.', 'err');
+  else setMsg('photoMsg', files.length ? files.length + ' photo' + (files.length > 1 ? 's' : '') + ' added.' : '', 'ok');
+  renderPhotos(); persist();
+});
+function renderPhotos(){
+  $('photoGrid').innerHTML = STATE.photos.map(p => '<figure>' + (p.url ? '<img alt="" src="'+p.url+'">' : '<div style="height:90px;display:grid;place-items:center">Saved</div>') + '<figcaption>'+esc(p.name.slice(0,18))+'<br>'+(p.status === 'uploaded' ? 'In shop' : p.status === 'error' ? 'Upload failed' : 'On device')+'</figcaption></figure>').join('');
+}
+async function uploadPhoto(p, jobId){
+  const f = PHOTO_FILES.get(p.id); if (!f || !WORKSPACE) return false;
+  const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = WORKSPACE.shop_id + '/' + SESSION.user.id + '/' + jobId + '/' + Date.now() + '-' + p.id.slice(0,8) + '.' + ext;
+  const { error } = await sb.storage.from(CONFIG.PHOTO_BUCKET).upload(path, f, { contentType: f.type, upsert: false });
+  if (error) { p.status = 'error'; p.err = error.message; return false; }
+  p.status = 'uploaded'; p.path = path; PHOTO_FILES.delete(p.id);
+  const { error: e2 } = await sb.from('job_photos').insert({ job_id: jobId, url: path, storage_path: path, stage: 'intake', media_kind: 'photo', mime_type: f.type, bytes: f.size, uploaded_by: SESSION.user.id, customer_visible: false, caption: 'Estimate builder' });
+  if (e2) p.err = 'File stored; photo record not linked: ' + e2.message;
+  return true;
+}
+
+/* ---------- auth ---------- */
+async function refreshAuth(){
+  if (!sb) return;
+  const { data } = await sb.auth.getSession(); SESSION = data.session; WORKSPACE = null;
+  if (SESSION) {
+    const { data: ws } = await sb.rpc('my_workspace');
+    WORKSPACE = (ws && ws[0]) || null;
+  }
+  $('authForm').classList.toggle('hidden', !!SESSION); $('authInfo').classList.toggle('hidden', !SESSION);
+  $('laborGate').classList.toggle('hidden', !!SESSION);
+  $('authPill').textContent = SESSION ? (WORKSPACE ? (WORKSPACE.role || 'staff') + ' signed in' : 'Signed in, no shop') : 'Signed out';
+  $('authWho').textContent = SESSION ? SESSION.user.email + (WORKSPACE ? ' | ' + (WORKSPACE.shop_name || 'shop') + ' | ' + WORKSPACE.role : ' | no shop access on this account') : '';
+}
+$('signinBtn').addEventListener('click', async () => {
+  if (!sb) return setMsg('authMsg', 'No connection to the shop database.', 'err');
+  setMsg('authMsg', 'Signing in...');
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+  $('pw').value = '';
+  if (error) return setMsg('authMsg', error.message, 'err');
+  await refreshAuth(); setMsg('authMsg', WORKSPACE ? 'Signed in.' : 'Signed in, but this account has no shop access. Saving and labor hours stay locked.', WORKSPACE ? 'ok' : 'err'); laborSearch();
+});
+$('signoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); await refreshAuth(); setMsg('authMsg', 'Signed out.'); laborSearch(); });
+
+/* ---------- save to shop (same rails as the Estimate Workbench) ---------- */
+let saving = false;
+async function saveToShop(){
+  if (saving) return;
+  if (STATE.saved) { render(); return; }
+  if (!sb) return setMsg('saveMsg', 'No connection to the shop database. Your draft is safe on this device.', 'err');
+  await refreshAuth();
+  if (!SESSION) { setMsg('saveMsg', 'Staff sign in required to save. Your draft is safe on this device.', 'err'); $('authCard').scrollIntoView({behavior:'smooth'}); return; }
+  if (!WORKSPACE) return setMsg('saveMsg', 'This account has no shop access, so nothing was saved.', 'err');
+  if (!['owner','admin','service_writer'].includes(WORKSPACE.role)) return setMsg('saveMsg', 'Role "' + WORKSPACE.role + '" cannot create estimates. Nothing was saved.', 'err');
+  if (!STATE.lines.length) return setMsg('saveMsg', 'Add at least one line before saving.', 'err');
+  saving = true; $('saveBtn').disabled = true; $('stickySave').disabled = true;
+  persistNow();
+  const t = calc(), ri = rateInfo(), shop = WORKSPACE.shop_id, me = SESSION.user.id;
+  const warn = [];
+  try {
+    setMsg('saveMsg', 'Saving customer and vehicle...');
+    /* Customer: reuse a match by phone or email, otherwise create. If the role cannot write customers, continue without. */
+    let customerId = null;
+    const name = $('custName').value.trim(), phone = $('custPhone').value.trim(), email = $('custEmail').value.trim();
+    if (name || phone || email) {
+      let found = null;
+      if (phone) { const { data } = await sb.from('customers').select('id').eq('shop_id', shop).eq('phone', phone).limit(1); found = data && data[0]; }
+      if (!found && email) { const { data } = await sb.from('customers').select('id').eq('shop_id', shop).ilike('email', email).limit(1); found = data && data[0]; }
+      if (found) customerId = found.id;
+      else {
+        const { data, error } = await sb.from('customers').insert({ shop_id: shop, name: name || phone || email, phone: phone || null, email: email || null, address: $('custAddress').value.trim() || null, source: CONFIG.JOB_SOURCE }).select('id').single();
+        if (error) warn.push('customer not linked (' + error.message + ')'); else customerId = data.id;
+      }
+    }
+    let vehicleId = null;
+    const yr = parseInt($('year').value) || null, mk = $('make').value.trim(), md = $('model').value.trim(), vin = $('vin').value.trim().toUpperCase();
+    if (yr || mk || md || vin) {
+      let found = null;
+      if (vin.length === 17) { const { data } = await sb.from('vehicles').select('id,customer_id').eq('shop_id', shop).eq('vin', vin).limit(1); found = data && data[0]; }
+      if (found) vehicleId = found.id;
+      else {
+        const lc = { standard:'standard', european:'european', diesel:'diesel', diesel_ah:'diesel', exotic:'exotic', small:'small' }[ri.key] || 'standard';
+        const { data, error } = await sb.from('vehicles').insert({ shop_id: shop, customer_id: customerId, year: yr, make: mk || null, model: md || null, vin: vin || null, vin_status: vin ? 'provided' : null, engine: $('engine').value.trim() || null, plate: $('plate').value.trim() || null, odometer: parseInt($('odometer').value) || null, labor_class: lc }).select('id').single();
+        if (error) warn.push('vehicle not linked (' + error.message + ')'); else vehicleId = data.id;
+      }
+    }
+    setMsg('saveMsg', 'Creating estimate...');
+    const title = $('complaint').value.trim() || ('Estimate ' + [yr, mk, md].filter(Boolean).join(' ')).trim();
+    const { data: job, error: je } = await sb.from('jobs').insert({ shop_id: shop, customer_id: customerId, vehicle_id: vehicleId, status: 'estimate', source: CONFIG.JOB_SOURCE, title, complaint: $('complaint').value.trim() || null, service_address: $('custAddress').value.trim() || null, labor_rate: t.rate, labor_hours: t.laborHours, after_hours: $('afterHours').checked, odometer: parseInt($('odometer').value) || null, created_by: me }).select('id').single();
+    if (je) throw new Error('Job not created: ' + je.message);
+    STATE.saved = { jobId: job.id, partial: true, total: 0 }; persistNow();
+    const { error: re } = await sb.rpc('recalculate_estimate', { p_job_id: job.id });
+    if (re) throw new Error('Job created but estimate record failed: ' + re.message);
+    let n = 0; const rows = [];
+    STATE.lines.forEach(l => {
+      n++;
+      const base = { job_id: job.id, line_no: n, description: l.desc, notes: l.ref || null, created_by: me };
+      if (l.kind === 'labor') rows.push(Object.assign(base, { line_kind:'labor', operation:'R&I', qty: num(l.hours), price_each: t.rate, labor_hours: num(l.hours), labor_rate: t.rate, sell_total: lineAmount(l, t.rate), taxable: $('taxLabor').checked, service_group: 'Labor' }));
+      else if (l.kind === 'part') rows.push(Object.assign(base, { line_kind:'part', operation:'Repl', part_number: l.partNo || null, qty: num(l.qty), cost_each: num(l.cost), cost_total: r2(num(l.qty) * num(l.cost)), price_each: num(l.price), sell_total: lineAmount(l, 0), taxable: true, part_source: 'manual', service_group: 'Parts' }));
+      else rows.push(Object.assign(base, { line_kind:'service', operation:'R&I', qty: num(l.qty), price_each: num(l.price), sell_total: lineAmount(l, 0), taxable: $('taxLabor').checked, service_group: 'Posted services', price_source: 'peacefulmotors.com/prices' }));
+    });
+    if (t.dieselAdj) rows.push({ job_id: job.id, line_no: ++n, line_kind:'fee', operation:'Note', description:'Diesel 2 h minimum ($390 floor) adjustment', qty:1, price_each:t.dieselAdj, sell_total:t.dieselAdj, taxable: $('taxLabor').checked, created_by: me });
+    if (t.fees) rows.push({ job_id: job.id, line_no: ++n, line_kind:'fee', operation:'Note', description:'Shop supplies / fees', qty:1, price_each:t.fees, sell_total:t.fees, taxable:false, created_by: me });
+    if (t.discount) rows.push({ job_id: job.id, line_no: ++n, line_kind:'discount', operation:'Note', description:'Discount', qty:1, price_each:-t.discount, sell_total:-t.discount, taxable:false, created_by: me });
+    setMsg('saveMsg', 'Saving ' + rows.length + ' lines...');
+    const { error: le } = await sb.from('estimate_lines').insert(rows);
+    if (le) throw new Error('Estimate created but lines failed: ' + le.message);
+    const { error: ue } = await sb.from('estimates').update({ labor_rate: t.rate, parts_tax_rate: t.taxPct, tax_amount: t.tax, notes: $('notes').value.trim() || null }).eq('job_id', job.id);
+    if (ue) warn.push('rate/tax fields not stored (' + ue.message + ')');
+    const { data: total, error: re2 } = await sb.rpc('recalculate_estimate', { p_job_id: job.id });
+    if (re2) warn.push('total recalculation failed (' + re2.message + ')');
+    const { data: est } = await sb.from('estimates').select('estimate_number,total').eq('job_id', job.id).maybeSingle();
+    for (const p of STATE.photos) if (p.status !== 'uploaded') { setMsg('saveMsg', 'Uploading photos...'); await uploadPhoto(p, job.id); }
+    const photoErr = STATE.photos.filter(p => p.err).map(p => p.err);
+    STATE.saved = { jobId: job.id, estimateNumber: est && est.estimate_number, total: Number((est && est.total) ?? total ?? 0), partial: false };
+    persistNow(); renderPhotos(); render();
+    const mismatch = Math.abs(STATE.saved.total - t.total) > 0.009 ? ' Check: shop total ' + money(STATE.saved.total) + ' differs from screen ' + money(t.total) + '.' : '';
+    if (warn.length || photoErr.length || mismatch) setMsg('saveMsg', 'Saved with notes: ' + warn.concat(photoErr).join('; ') + mismatch, 'err');
+  } catch (e) {
+    setMsg('saveMsg', 'PARTIAL SAVE: ' + e.message + (STATE.saved ? ' Job ' + STATE.saved.jobId.slice(0,8) + ' exists; open it in the Workbench instead of saving again.' : ' Nothing was saved; your draft is safe on this device.'), 'err');
+  } finally { saving = false; if (!STATE.saved) { $('saveBtn').disabled = false; $('stickySave').disabled = false; } persistNow(); }
+}
+$('saveBtn').addEventListener('click', saveToShop);
+$('stickySave').addEventListener('click', saveToShop);
+$('printBtn').addEventListener('click', () => { render(); window.print(); });
+$('newBtn').addEventListener('click', () => {
+  if (!confirm('Start a new draft? The current draft on this device will be cleared.')) return;
+  localStorage.removeItem(CONFIG.DRAFT_KEY); STATE = freshState(); PHOTO_FILES.clear();
+  FIELDS.forEach(f => $(f).value = ''); CHECKS.forEach(c => $(c).checked = false);
+  applyFields(); $('model').innerHTML = '<option value="">Pick year + make</option>';
+  $('laborResults').innerHTML = ''; ['vinMsg','ymmMsg','saveMsg','partMsg','photoMsg','laborMsg'].forEach(m => setMsg(m, ''));
+  renderPhotos(); render(); persistNow();
+});
+
+/* ---------- wiring ---------- */
+$('rateKey').innerHTML = POSTED.laborRates.map(r => '<option value="'+r.key+'">'+esc(r.label)+' ('+money(r.rate)+'/hr)</option>').join('');
+fillYears(); renderQuick();
+const restored = restore(); applyFields();
+if (!$('rateKey').value) $('rateKey').value = 'standard';
+document.addEventListener('input', e => { if (e.target.closest('#lines') || e.target.id === 'laborQ' || e.target.id === 'email' || e.target.id === 'pw' || e.target.type === 'file') return; if (e.target.id === 'rateKey') STATE.rateTouched = true; render(); persist(); });
+document.addEventListener('change', e => { if (e.target.id === 'rateKey') { STATE.rateTouched = true; render(); persist(); } if (e.target.id === 'model') persist(); });
+$('year').addEventListener('change', () => loadModels());
+$('make').addEventListener('change', () => { $('make').value = $('make').value.toUpperCase(); loadModels(); suggestRateForMake($('make').value); });
+$('vinBtn').addEventListener('click', decodeVin);
+$('vin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); decodeVin(); } });
+$('laborQ').addEventListener('input', laborSearchSoon);
+window.addEventListener('pagehide', persistNow);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persistNow(); });
+loadMakes();
+if (restored && STATE.fields.year && STATE.fields.make) loadModels(STATE.fields.model);
+renderPhotos(); render();
+if (restored) $('draftStamp').textContent = 'Draft restored';
+if (sb) { refreshAuth(); sb.auth.onAuthStateChange(() => setTimeout(refreshAuth, 0)); }
+</script>
+</body>
+</html>
