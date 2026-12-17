@@ -30,6 +30,17 @@ var ACADEMY_PATH_TO_FUNCTION = {
   "/video-studio": "video-studio",
   "/video-studio/": "video-studio"
 };
+var OWNER_HOST = "owner.peacefulmotors.com";
+var OWNER_PATH_TO_FUNCTION = {
+  "/labor-studio": "labor-studio",
+  "/labor-studio/": "labor-studio",
+  "/estimate-print": "estimate-print",
+  "/estimate-print/": "estimate-print",
+  "/estimate-workbench": "estimate-workbench",
+  "/estimate-workbench/": "estimate-workbench",
+  "/quantum-assist": "quantum-assist",
+  "/quantum-assist/": "quantum-assist"
+};
 var STATIC_PAGES = {
   "academy.peacefulmotors.com:/plans": GHPAGES + "/academy/plans/index.html",
   "academy.peacefulmotors.com:/plans/": GHPAGES + "/academy/plans/index.html",
@@ -102,6 +113,10 @@ var worker_default = {
     if (isAcademy && ACADEMY_PATH_TO_FUNCTION[incoming.pathname]) {
       fn = ACADEMY_PATH_TO_FUNCTION[incoming.pathname];
     }
+    const isOwnerTool = incoming.hostname === OWNER_HOST && Boolean(OWNER_PATH_TO_FUNCTION[incoming.pathname]);
+    if (isOwnerTool) {
+      fn = OWNER_PATH_TO_FUNCTION[incoming.pathname];
+    }
 
     const passPath = (PATH_PASSTHROUGH_HOSTS.has(incoming.hostname) || inspectBooking) && incoming.pathname !== "/"
       ? incoming.pathname
@@ -145,7 +160,8 @@ var worker_default = {
         return new Response(text, { status: response.status, statusText: response.statusText, headers });
       }
       headers.set("content-type", "text/html; charset=utf-8");
-      if (isAcademy || isInspects || inspectBooking || !headers.has("content-security-policy")) {
+      const existingCsp = (headers.get("content-security-policy") || "").toLowerCase();
+      if (isAcademy || isInspects || inspectBooking || isOwnerTool || !existingCsp || existingCsp.includes("sandbox")) {
         headers.set("content-security-policy", APP_HTML_CSP);
       }
       headers.delete("content-length");
