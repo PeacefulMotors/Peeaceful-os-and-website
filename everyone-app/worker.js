@@ -86,9 +86,44 @@ function rewriteAppLinks(text) {
   return out;
 }
 
+// App chunk color fix (2026-12-17 overhaul check): app.peacefulmotors.com is the compiled Next.js
+// peaceful-motors-app Worker. Its signed-in invoice and parts screens carried blue / purple colors.
+// The router serves that one chunk from the app's workers.dev origin with those colors mapped to brand colors.
+var APP_CHUNK_PATH = "/_next/static/chunks/3j-24vliqy252.js";
+var APP_ORIGIN = "https://peaceful-motors-app.peacefulmotors.workers.dev";
+var APP_CHUNK_COLOR_FIXES = [
+  ['background:"#eef4ff"', 'background:"#F6ECEC"'],
+  ['color:"#102a43"', 'color:"#2D2521"'],
+  ['background:"#5b21b6"', 'background:"#6C030D"'],
+  ['color:"#a8c5e8"', 'color:"#6C030D"']
+];
+async function serveAppChunk(request) {
+  let upstream;
+  try {
+    upstream = await fetch(APP_ORIGIN + APP_CHUNK_PATH, { method: "GET" });
+  } catch {
+    return new Response("", { status: 502 });
+  }
+  if (!upstream.ok) return upstream;
+  let text = await upstream.text();
+  for (const [from, to] of APP_CHUNK_COLOR_FIXES) text = text.split(from).join(to);
+  const headers = new Headers(upstream.headers);
+  headers.set("content-type", "text/javascript; charset=utf-8");
+  headers.set("cache-control", "no-cache");
+  headers.set("x-content-type-options", "nosniff");
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  headers.delete("etag");
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  return new Response(text, { status: 200, headers });
+}
+
 var worker_default = {
   async fetch(request) {
     const incoming = new URL(request.url);
+    if (incoming.hostname === APP_HOST && incoming.pathname === APP_CHUNK_PATH && (request.method === "GET" || request.method === "HEAD")) {
+      return serveAppChunk(request);
+    }
     const staticKey2 = incoming.hostname + ":" + incoming.pathname;
     if (STATIC_PAGES[staticKey2] && (request.method === "GET" || request.method === "HEAD")) {
       try {
