@@ -49,16 +49,21 @@ var STATIC_PAGES = {
   "app.peacefulmotors.com:/estimate": GHPAGES + "/app/estimate/index.html",
   "app.peacefulmotors.com:/estimate/": GHPAGES + "/app/estimate/index.html"
 };
-var LINK_REWRITE_HOSTS = new Set([
-  "owner.peacefulmotors.com",
-  "tech.peacefulmotors.com",
-  ACADEMY_HOST,
-  APP_HOST,
-  "customer.peacefulmotors.com"
-]);
-var RAW_ACADEMY = SUPABASE_BASE + "/shop-app-academy";
-var RAW_VIDEO = SUPABASE_BASE + "/video-studio";
-var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: https://*.r2.dev; media-src 'self' data: blob: https://*.r2.dev; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://*.r2.dev https://vpic.nhtsa.dot.gov; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+var RAW_LINK_REWRITES = [
+  [SUPABASE_BASE + "/video-studio", "https://" + ACADEMY_HOST + "/video-studio"],
+  [SUPABASE_BASE + "/shop-app-academy", "https://" + ACADEMY_HOST + "/"],
+  [SUPABASE_BASE + "/estimate-workbench", "https://" + APP_HOST + "/estimate"],
+  [SUPABASE_BASE + "/labor-studio", "https://" + OWNER_HOST + "/labor-studio"],
+  [SUPABASE_BASE + "/estimate-print", "https://" + OWNER_HOST + "/estimate-print"],
+  [SUPABASE_BASE + "/quantum-assist", "https://" + OWNER_HOST + "/quantum-assist"],
+  [SUPABASE_BASE + "/booking-page", "https://peacefulmotors.com/book"],
+  [SUPABASE_BASE + "/scheduler", "https://schedule.peacefulmotors.com/"],
+  [SUPABASE_BASE + "/customer-database-app", "https://customers.peacefulmotors.com/"],
+  [SUPABASE_BASE + "/inspect-public", "https://" + INSPECT_HOST + "/book"],
+  ['href="' + SUPABASE_BASE + '/inspect"', 'href="https://' + INSPECT_HOST + '/"'],
+  ["href='" + SUPABASE_BASE + "/inspect'", "href='https://" + INSPECT_HOST + "/'"]
+];
+var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: https://*.r2.dev; media-src 'self' data: blob: https://*.r2.dev; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://*.r2.dev https://vpic.nhtsa.dot.gov https://*.peacefulmotors.com https://peacefulmotors.com https://cloudflareinsights.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://*.peacefulmotors.com https://peacefulmotors.com https://checkout.stripe.com";
 
 function securityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");
@@ -73,27 +78,33 @@ function looksLikeHtml(text) {
   return start.startsWith("<!doctype html") || start.startsWith("<html");
 }
 
-function rewriteAcademyLinks(text) {
-  return text
-    .split(RAW_VIDEO).join("https://" + ACADEMY_HOST + "/video-studio")
-    .split(RAW_ACADEMY).join("https://" + ACADEMY_HOST + "/");
+function rewriteAppLinks(text) {
+  let out = text;
+  for (const [from, to] of RAW_LINK_REWRITES) {
+    out = out.split(from).join(to);
+  }
+  return out;
 }
 
 var worker_default = {
   async fetch(request) {
     const incoming = new URL(request.url);
     const staticKey2 = incoming.hostname + ":" + incoming.pathname;
-    if (STATIC_PAGES[staticKey2] && request.method === "GET") {
+    if (STATIC_PAGES[staticKey2] && (request.method === "GET" || request.method === "HEAD")) {
       try {
         const upstream = await fetch(STATIC_PAGES[staticKey2], {
+          method: request.method,
           headers: { "User-Agent": "PeacefulOSRouter/1.0" }
         });
         if (upstream.ok) {
-          const text = await upstream.text();
           const headers = securityHeaders(new Headers({
             "content-type": "text/html; charset=utf-8",
             "content-security-policy": APP_HTML_CSP
           }));
+          if (request.method === "HEAD") {
+            return new Response(null, { status: 200, headers });
+          }
+          const text = await upstream.text();
           return new Response(text, { status: 200, headers });
         }
       } catch (e) { /* fall through to proxy */ }
@@ -152,7 +163,6 @@ var worker_default = {
       && !incoming.searchParams.has("api")
       && response.status === 200
       && (ct.startsWith("text/plain") || ct.startsWith("text/html"));
-    const isInspects = incoming.hostname === INSPECTS_HOST;
 
     if (isDocRequest) {
       const text = await response.text();
@@ -160,13 +170,15 @@ var worker_default = {
         return new Response(text, { status: response.status, statusText: response.statusText, headers });
       }
       headers.set("content-type", "text/html; charset=utf-8");
-      const existingCsp = (headers.get("content-security-policy") || "").toLowerCase();
-      if (isAcademy || isInspects || inspectBooking || isOwnerTool || !existingCsp || existingCsp.includes("sandbox")) {
-        headers.set("content-security-policy", APP_HTML_CSP);
-      }
+      headers.set("content-security-policy", APP_HTML_CSP);
       headers.delete("content-length");
-      const body = LINK_REWRITE_HOSTS.has(incoming.hostname) ? rewriteAcademyLinks(text) : text;
+      const body = rewriteAppLinks(text);
       return new Response(body, { status: response.status, statusText: response.statusText, headers });
+    }
+
+    if (request.method === "HEAD" && response.status === 200 && (ct.startsWith("text/plain") || ct.startsWith("text/html"))) {
+      headers.set("content-type", "text/html; charset=utf-8");
+      headers.set("content-security-policy", APP_HTML_CSP);
     }
 
     return new Response(response.body, {
