@@ -202,7 +202,14 @@ const EXOTIC_MAKES = ['FERRARI','LAMBORGHINI','MCLAREN','BENTLEY','ROLLS-ROYCE',
     <!-- PARTS -->
     <section class="card" id="partsCard">
       <h2><span><span class="step">Step 5</span><br>Parts</span></h2>
-      <div class="empty" id="partsEmpty"><b>Parts lookup unavailable, add parts manually.</b><br><span class="muted">Live catalog search is offline right now. Manual lines save the same way.</span></div>
+      <div id="partsLookup">
+        <p class="muted" style="margin-top:0">Find the part, then add it below. Open a free supplier lookup for this vehicle, search the shop parts book (signed in), or paste the part number, description, cost, and price from a supplier quote.</p>
+        <label for="pq">Part to look up</label>
+        <div class="row"><input id="pq" autocomplete="off" placeholder="Example: front brake pads, alternator"><button class="ghost" type="button" id="partsBookSearch">Search shop parts book</button></div>
+        <div class="chips" id="partsLinks" style="margin-top:8px"></div>
+        <div class="msg" id="partsLookupMsg"></div>
+        <div class="results" id="partsResults"></div>
+      </div>
       <div class="row" style="margin-top:6px"><div><label for="pNum">Part #</label><input id="pNum" autocomplete="off"></div><div><label for="pDesc">Description</label><input id="pDesc" autocomplete="off"></div></div>
       <div class="row3"><div><label for="pQty">Qty</label><input id="pQty" type="number" inputmode="decimal" step="0.01" value="1"></div><div><label for="pCost">Cost each</label><input id="pCost" type="number" inputmode="decimal" step="0.01"></div><div><label for="pPrice">Price each</label><input id="pPrice" type="number" inputmode="decimal" step="0.01"></div></div>
       <button class="primary" type="button" id="addPart" style="margin-top:10px;width:100%">Add part line</button>
@@ -513,6 +520,52 @@ function renderQuick(){
   $('quickChips').innerHTML = Object.keys(groups).map(g => '<div class="muted" style="margin:8px 0 4px;font-weight:700">'+esc(g)+'</div><div class="chips">' + groups[g].map(([s, i]) => '<button class="chip" type="button" data-svc="'+i+'">'+esc(s.name)+' <b>'+money(s.price)+'</b></button>').join('') + '</div>').join('');
 }
 $('quickChips').addEventListener('click', e => { const b = e.target.closest('[data-svc]'); if (!b) return; const s = POSTED.services[+b.dataset.svc]; addLine({ kind:'service', desc: s.name, qty: 1, price: s.price, ref: 'Posted price' }); });
+
+/* ---------- parts lookup helper (free-first: supplier links + shop parts book + manual/paste entry) ---------- */
+function partsVehicle(){ return { y: ($('year').value || '').trim(), mk: ($('make').value || '').trim(), md: ($('model').value || '').trim() }; }
+function partsTerm(){ return ($('pq').value || '').trim(); }
+function rockautoSlug(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function renderPartsLinks(){
+  const v = partsVehicle(), q = partsTerm();
+  const words = [v.y, v.mk, v.md, q].filter(Boolean).join(' ');
+  const links = [];
+  if (v.y && v.mk && v.md) links.push(['RockAuto catalog for ' + v.y + ' ' + v.mk + ' ' + v.md, 'https://www.rockauto.com/en/catalog/' + [rockautoSlug(v.mk), v.y, rockautoSlug(v.md)].join(',')]);
+  else links.push(['RockAuto (pick the vehicle above for its catalog)', 'https://www.rockauto.com/en/catalog/']);
+  if (q && /^[a-z0-9\-\. ]{3,}$/i.test(q) && /\d/.test(q)) links.push(['RockAuto part # ' + q, 'https://www.rockauto.com/en/partsearch/?partnum=' + encodeURIComponent(q)]);
+  links.push(['eBay Motors' + (words ? ': ' + words : ''), 'https://www.ebay.com/sch/i.html?_sacat=6028&_nkw=' + encodeURIComponent(words || 'auto parts')]);
+  $('partsLinks').innerHTML = links.map(l => '<a class="chip btn" href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">' + esc(l[0]) + '</a>').join('');
+}
+async function partsBookSearch(){
+  renderPartsLinks();
+  const q = partsTerm();
+  if (!sb) { setMsg('partsLookupMsg', 'Shop database unavailable (no signal). Use the supplier links and add the part below.', 'err'); return; }
+  if (!SESSION) { setMsg('partsLookupMsg', 'Sign in to search the shop parts book. Supplier links and manual entry work signed out.', 'err'); return; }
+  if (q.length < 2) { setMsg('partsLookupMsg', 'Type at least 2 letters of the part name or part number.', 'err'); return; }
+  setMsg('partsLookupMsg', 'Searching shop parts book...');
+  const safe = q.replace(/[%,()]/g, ' ');
+  const { data, error } = await sb.from('parts_catalog').select('part_number,description,vendor,make,model,year_from,year_to,cost_price,list_price,sell_price').or('description.ilike.%' + safe + '%,part_number.ilike.%' + safe + '%').order('last_used_at', { ascending: false, nullsFirst: false }).limit(15);
+  if (error) { setMsg('partsLookupMsg', 'Parts book search failed: ' + error.message + '. Use the supplier links and add the part below.', 'err'); return; }
+  const rows = data || [];
+  setMsg('partsLookupMsg', rows.length ? rows.length + ' parts book match' + (rows.length > 1 ? 'es' : '') + '. Use one to fill the fields below, check the price, then Add part line.' : 'No parts book match. Use a supplier link, then paste or type the part below.');
+  $('partsResults').innerHTML = rows.map((r, i) => '<div class="res"><div><div class="t">' + esc(r.description || r.part_number || 'Part') + '</div><div class="muted">' + esc([r.part_number ? '#' + r.part_number : '', r.vendor, [r.year_from && r.year_to && r.year_from !== r.year_to ? r.year_from + '-' + r.year_to : r.year_from, r.make, r.model].filter(Boolean).join(' '), 'cost ' + money(r.cost_price), 'price ' + money(r.sell_price != null ? r.sell_price : r.list_price)].filter(Boolean).join(' | ')) + '</div></div><div><button class="ghost small" type="button" data-pb="' + i + '">Use</button></div></div>').join('');
+  $('partsResults').dataset.rows = JSON.stringify(rows);
+}
+$('partsBookSearch').addEventListener('click', partsBookSearch);
+$('pq').addEventListener('input', renderPartsLinks);
+$('pq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); partsBookSearch(); } });
+['year','make','model'].forEach(id => { $(id).addEventListener('change', renderPartsLinks); $(id).addEventListener('input', renderPartsLinks); });
+$('partsResults').addEventListener('click', e => {
+  if (e.target.dataset.pb === undefined) return;
+  const r = JSON.parse($('partsResults').dataset.rows || '[]')[+e.target.dataset.pb]; if (!r) return;
+  $('pNum').value = r.part_number || '';
+  $('pDesc').value = r.description || '';
+  $('pCost').value = r.cost_price != null ? Number(r.cost_price).toFixed(2) : '';
+  const price = r.sell_price != null ? r.sell_price : r.list_price;
+  $('pPrice').value = price != null ? Number(price).toFixed(2) : '';
+  setMsg('partMsg', 'Filled from the shop parts book. Check qty, cost, and price, then Add part line.', 'ok');
+  $('pPrice').focus();
+});
+renderPartsLinks();
 
 /* ---------- parts ---------- */
 $('addPart').addEventListener('click', () => {
