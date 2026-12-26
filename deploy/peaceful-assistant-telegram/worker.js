@@ -11,7 +11,7 @@
  * Secrets / vars (Cloudflare dashboard, never in code):
  *   TELEGRAM_BOT_TOKEN (secret)      required to reply or alert
  *   ANTHROPIC_API_KEY (secret)       optional; without it the bot runs in command mode
- *   TELEGRAM_WEBHOOK_SECRET (secret) optional; checked against Telegram secret_token header
+ *   TELEGRAM_WEBHOOK_SECRET (secret) required; checked against Telegram secret_token header
  *   MACRODROID_SECRET (secret)       required for MacroDroid endpoints
  *   OWNER_CHAT_ID or ALLOWED_CHAT_ID owner chat; alerts go here, others are locked out
  *   CLAUDE_MODEL, DAILY_MESSAGE_LIMIT, SYSTEM_PROMPT (plain vars)
@@ -204,7 +204,8 @@ async function handleCommand(env, chatId, text, isOwner) {
 }
 
 async function handleTelegram(request, env) {
-  if (env.TELEGRAM_WEBHOOK_SECRET) {
+  if (!env.TELEGRAM_WEBHOOK_SECRET) return json({ ok: false, error: "TELEGRAM_WEBHOOK_SECRET not set" }, 503);
+  {
     const got = request.headers.get("x-telegram-bot-api-secret-token") || "";
     if (!safeEqual(got, env.TELEGRAM_WEBHOOK_SECRET)) return json({ ok: false, error: "unauthorized" }, 401);
   }
@@ -219,9 +220,13 @@ async function handleTelegram(request, env) {
   const chatId = String(msg.chat.id);
   const text = String(msg.text || msg.caption || "").trim();
   const owner = ownerChat(env);
-  const isOwner = owner ? chatId === owner : true;
+  if (!owner) {
+    await sendTg(env, chatId, "This bot is not locked yet. Your chat id is " + chatId + ". Set OWNER_CHAT_ID to use it.");
+    return json({ ok: true, ignored: "owner not set" });
+  }
+  const isOwner = chatId === owner;
 
-  if (owner && !isOwner) {
+  if (!isOwner) {
     // Locked: do not answer strangers, do not spend credits.
     return json({ ok: true, ignored: "not owner" });
   }
