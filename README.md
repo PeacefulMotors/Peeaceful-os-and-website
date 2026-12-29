@@ -1,3 +1,14 @@
+## Owner 1-minute: run Academy SQL
+
+1. Open [supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql](https://github.com/PeacefulMotors/Peeaceful-os-and-website/blob/main/supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql) ([raw file](https://raw.githubusercontent.com/PeacefulMotors/Peeaceful-os-and-website/main/supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql)) and copy the whole file.
+2. Open **supabase.com/dashboard** → project **xsqjskbcmsjzkumbsrti** → **SQL Editor** → **New query**.
+3. Paste the whole file and click **Run**.
+4. Expected result: **Success. No rows returned**.
+
+The SQL is safe to run again: it creates the read-only policy only if a policy with that name does not already exist. Leave the **peaceful-videos** bucket private.
+
+---
+
 # Peaceful Motors, Peaceful Inspect, and Peaceful Academy
 
 Last updated December 29, 2026.
@@ -88,6 +99,12 @@ Stripe already has these active custom-amount links, which Frederick can optiona
 - [Peaceful Motors - Payment](https://buy.stripe.com/dRm8wPadf0wt6g29IYbo40s): general payment, $5 to $10,000.
 - [Peaceful Motors - Parts Payment](https://buy.stripe.com/4gM6oH8577YVfQC7AQbo40r): parts, $5 to $5,000.
 - [Peaceful Motors Inspection Payment](https://buy.stripe.com/4gM7sLbhjfrn5bY6wMbo40H): inspections, minimum $1.
+
+### Owner notes for Fleet plans and booking hold
+
+- Create in Stripe dashboard: Peaceful Motors Fleet — Fleet 10, $960/mo recurring, then paste the URL into deploy/commercial-worker/public/prices.html:#fleet-10.
+- Create in Stripe dashboard: Peaceful Motors Fleet — Fleet 15, $1,410/mo recurring, then paste the URL into deploy/commercial-worker/public/prices.html:#fleet-15.
+- The shared $50 booking hold currently returns to https://inspect.peacefulmotors.com/confirmed, which forwards shop bookings to Peaceful Motors. The link is shared with Peaceful Inspect. To change its redirect, Frederick can open Stripe Dashboard → Payment Links → Booking Hold → After payment and set https://peacefulmotors.com/confirmed?session_id={CHECKOUT_SESSION_ID}.
 
 ## Cloudflare Web Analytics
 

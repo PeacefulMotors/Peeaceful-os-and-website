@@ -17,6 +17,12 @@ var SPECIAL_HOST_PAGES = /* @__PURE__ */ new Map([
 var bookingHits = /* @__PURE__ */ new Map();
 var statusHits = /* @__PURE__ */ new Map();
 var PAGE_ASSETS = /* @__PURE__ */ new Map([
+  ["/cookies", "/cookies.html"],
+  ["/cookies/", "/cookies.html"],
+  ["/cookies.html", "/cookies.html"],
+  ["/confirmed", "/confirmed.html"],
+  ["/confirmed/", "/confirmed.html"],
+  ["/confirmed.html", "/confirmed.html"],
   ["/disclaimer", "/disclaimer.html"],
   ["/disclaimer/", "/disclaimer.html"],
   ["/disclaimer.html", "/disclaimer.html"],
@@ -255,10 +261,29 @@ async function handleBookingAvailability() {
   }
 }
 __name(handleBookingAvailability, "handleBookingAvailability");
+async function notFoundPage(request, env) {
+  const target = new URL(request.url);
+  target.pathname = "/404.html";
+  target.search = "";
+  const response = await env.ASSETS.fetch(new Request(target.toString(), { method: "GET" }));
+  if (!response.ok) return new Response(request.method === "HEAD" ? null : "Not Found", { status: 404, headers: SECURITY_HEADERS });
+  let body = await response.text();
+  if (new URL(request.url).hostname !== ROOT_HOST) {
+    body = body.replace(/(href|src)="\/(?!\/)/g, '$1="https://' + ROOT_HOST + '/');
+  }
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 404,
+    headers: { ...SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }
+  });
+}
 var index_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const specialHostPage = SPECIAL_HOST_PAGES.get(url.hostname);
+    if (url.hostname === BOOKING_PRODUCT_HOST && ["GET", "HEAD"].includes(request.method)) {
+      const legal = url.pathname.toLowerCase().match(/^\/(privacy|terms|disclaimer|cookies)(?:\/|\.html)?$/);
+      if (legal) return redirect("https://" + ROOT_HOST + "/" + legal[1] + url.search, 301);
+    }
     if (request.method === "POST" && url.hostname === ROOT_HOST && url.pathname === "/api/book") {
       return withHeaders(await handlePublicBooking(request), { "Cache-Control": "no-store" }, request.method);
     }
@@ -296,7 +321,7 @@ var index_default = {
     if (specialHostPage) {
       const cleanPath = url.pathname.toLowerCase();
       if (!["/", "/index.html", "/booking", "/book", "/academy", "/training"].includes(cleanPath)) {
-        return new Response("Not Found", { status: 404, headers: SECURITY_HEADERS });
+        return notFoundPage(request, env);
       }
       const assetUrl2 = new URL(request.url);
       assetUrl2.pathname = specialHostPage;
@@ -312,7 +337,7 @@ var index_default = {
     }
     const assetPath = PAGE_ASSETS.get(url.pathname.toLowerCase());
     if (!assetPath) {
-      return new Response("Not Found", { status: 404, headers: SECURITY_HEADERS });
+      return notFoundPage(request, env);
     }
     const assetUrl = new URL(request.url);
     assetUrl.pathname = assetPath;
