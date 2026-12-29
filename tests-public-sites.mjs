@@ -92,7 +92,8 @@ for (const p of ['/', '/book', '/confirmed', '/privacy', '/terms', '/disclaimer'
   assert.equal(r.status, 200, url);
   const html = await r.text();
   check(html, url);
-  assert(!html.includes('00wfZhgBDcfb8oa7AQbo40p'), url + ': shop repair hold must not be added');
+  if (p === '/' || p === '/book') assert(html.includes('00wfZhgBDcfb8oa7AQbo40p'), url + ': booking hold');
+  else assert(!html.includes('00wfZhgBDcfb8oa7AQbo40p'), url + ': booking hold only where needed');
   if (p === '/') for (const f of facts) assert(html.includes(f), 'Inspect home: ' + f);
   if (['/privacy', '/terms', '/disclaimer'].includes(p)) assert(!html.includes('—'), url + ': em dash');
 }
@@ -106,6 +107,31 @@ for (const p of ['/', '/plans']) {
 }
 for (const host of ['owner.peacefulmotors.com', 'tech.peacefulmotors.com', 'customer.peacefulmotors.com']) {
   const html = await (await router.fetch(new Request('https://' + host + '/'))).text();
-  assert.equal(html, '<!doctype html><html><head></head><body>Other application</body></html>', host);
+  assert(html.includes('Other application'), host);
+  assert(html.includes('id="pmx-portal-legal"'), host + ': legal footer');
+  assert(html.includes('https://peacefulmotors.com/privacy'), host + ': privacy');
 }
-console.log('PASS: public Motors, Inspect, and Academy pages, booking paths, legal pages, and unchanged private routes.');
+for (const host of ['inspect.peacefulmotors.com', 'academy.peacefulmotors.com']) {
+  const cookies = await router.fetch(new Request('https://' + host + '/cookies'));
+  assert.equal(cookies.status, 200, host + ' cookies');
+  assert((await cookies.text()).includes('Cookie Notice'));
+  const missing = await router.fetch(new Request('https://' + host + '/no-such-page'));
+  assert.equal(missing.status, 404, host + ' 404');
+  assert((await missing.text()).includes('Page not found'));
+  const api = await router.fetch(new Request('https://' + host + '/?api=counts'));
+  assert.equal(api.status, 200, host + ' api');
+}
+for (const p of ['/login', '/video-studio']) {
+  const html = await (await router.fetch(new Request('https://academy.peacefulmotors.com' + p))).text();
+  assert(html.includes('id="pmx-portal-legal"'), p);
+  assert(html.includes('id="academy-theme"'), p);
+}
+const sitemap = await router.fetch(new Request('https://academy.peacefulmotors.com/sitemap.xml'));
+assert.equal(sitemap.status, 200);
+assert((await sitemap.text()).includes('<loc>https://academy.peacefulmotors.com/plans</loc>'));
+const robots = await (await router.fetch(new Request('https://academy.peacefulmotors.com/robots.txt'))).text();
+assert(robots.includes('Sitemap: https://academy.peacefulmotors.com/sitemap.xml'));
+const inspectBook = await (await router.fetch(new Request('https://inspect.peacefulmotors.com/book'))).text();
+const stripeLinks = [...inspectBook.matchAll(/https:\/\/book\.stripe\.com\/[A-Za-z0-9_]+/g)].map((m) => m[0]);
+assert.equal(new Set(stripeLinks).size, 13, 'Inspect booking payment links');
+console.log('PASS: public Motors, Inspect, and Academy pages, booking paths, legal pages, 404s, and portal footers.');

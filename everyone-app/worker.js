@@ -124,6 +124,7 @@ async function serveAppChunk(request) {
 var PM_PRO = "https://buy.stripe.com/5kQdR91GJ0wt0VI7AQbo40Q";
 var PM_SHOP = "https://buy.stripe.com/eVq7sL8574MJfQCdZebo40R";
 var PM_PPI = "https://book.stripe.com/9B6dR94SVa736g208obo40v";
+var PM_HOLD = "https://book.stripe.com/00wfZhgBDcfb8oa7AQbo40p";
 var PM_QUOTE = "https://leads.peacefulmotors.com/#estimate";
 
 var PM_PUBLIC_CSS = [
@@ -182,7 +183,7 @@ PM_PUBLIC_CSS += "@media screen and (max-width:800px){.pmx-inspect-home .pmx-hea
 
 PM_PUBLIC_CSS += "@media screen and (max-width:800px){.pmx-plans nav:not(.pmx-cta){width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap;gap:6px 14px}.pmx-plans .pmx-cta{grid-template-columns:1fr 1fr}.pmx-plans>a.brand{width:150px;height:auto}}";
 function pmxLegal(brand, kind) {
-  var title = {privacy:"Privacy Policy", terms:"Terms of Service", disclaimer:"Disclaimer"}[kind];
+  var title = {privacy:"Privacy Policy", terms:"Terms of Service", disclaimer:"Disclaimer", cookies:"Cookie Notice", notfound:"Page not found"}[kind];
   var sections;
   if (kind === "privacy") {
     sections = [
@@ -200,6 +201,18 @@ function pmxLegal(brand, kind) {
       ["Safe access", "Provide a safe location and access to the vehicle for mobile service. We may reschedule if a location is unsafe or the requested work cannot be completed safely."],
       ["Related policies", "Peaceful Motors also publishes general service terms, warranty information, and limits of liability on peacefulmotors.com. Nothing in these terms limits rights that applicable law does not allow to be limited."]
     ];
+  } else if (kind === "cookies") {
+    sections = [
+      ["Cookies and browser storage", "Cookies and similar browser storage are small pieces of information saved in your browser. They help websites remember settings, keep you signed in, and protect the service."],
+      ["What we use", "This website uses browser storage to keep signed-in users signed in and to support booking, inspection, or training features. Peaceful Motors may remember display preferences and recent booking details in your browser."],
+      ["Security and analytics", "Cloudflare delivers and protects our websites and may use essential cookies for security. Cloudflare Web Analytics may collect aggregate information about visits and page performance without advertising cookies."],
+      ["Payments and other websites", "Payments take place on Stripe's checkout pages. Stripe and other websites we link to use their own cookies according to their own policies."],
+      ["Your choices", "You can block or delete cookies and site data in your browser settings. Doing so may sign you out or prevent some features from working. See our Privacy Policy for more information."]
+    ];
+  } else if (kind === "notfound") {
+    sections = [
+      ["We could not find that page", "The address may have changed, or the page may no longer exist. Return to the " + brand + " home page, or call 314-919-7456 for help."]
+    ];
   } else {
     sections = [
       ["General information", "Content on this website is general information. It does not replace an in-person diagnosis, an inspection, or a written estimate for your vehicle."],
@@ -216,11 +229,15 @@ function pmxLegal(brand, kind) {
   for (var i = 0; i < sections.length; i++) body += '<h2>' + sections[i][0] + '</h2><p>' + sections[i][1] + '</p>';
   body += '<p>See also the <a href="https://peacefulmotors.com/privacy">Peaceful Motors Privacy Policy</a>, <a href="https://peacefulmotors.com/terms">Peaceful Motors Terms</a>, and <a href="https://peacefulmotors.com/limits-and-liability">Limits and Liability</a>.</p>';
   body += '<h2>Contact</h2><p>' + brand + '<br>Greater St. Louis (Missouri and Illinois)<br><a href="tel:+13149197456">314-919-7456</a><br><a href="mailto:frederickm@peacefulmotors.com">frederickm@peacefulmotors.com</a></p></main><footer class="pmx-footer"><strong>' + brand + '</strong>' + pmxFooter() + '</footer></body></html>';
+  if (kind === "notfound") {
+    body = body.replace("<head>", '<head><meta name="robots" content="noindex">');
+    body = body.replace("</main>", '<p><a class="pmx-btn pmx-primary" href="/">Back to ' + brand + '</a></p></main>');
+  }
   return body;
 }
 
 function pmxFooter() {
-  return '<nav class="pmx-legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><a href="mailto:frederickm@peacefulmotors.com">frederickm@peacefulmotors.com</a></nav><p class="pmx-updated">Last updated: <time datetime="2026-12-29">December 29, 2026</time></p>';
+  return '<nav class="pmx-legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><a href="/cookies">Cookies</a><a href="mailto:frederickm@peacefulmotors.com">frederickm@peacefulmotors.com</a></nav><p class="pmx-updated">Last updated: <time datetime="2026-12-29">December 29, 2026</time></p>';
 }
 function pmxCta(book, dash) {
   return '<nav class="pmx-cta" aria-label="Call or book"><a class="pmx-primary pmx-call" href="tel:+13149197456"><b>Call / Book</b> <span>314-919-7456</span></a><a href="' + book + '">Book now</a><a href="' + dash + '">Dash Cams</a></nav>';
@@ -270,11 +287,19 @@ function pmxEnhance(text, host, path) {
       });
       var dash = '<div class="pmx-service" id="dashcam"><h2>Dash cam installation</h2><p>Peaceful Motors installs cameras you already own and complete dash cam kits. Install-only from $129.</p><div class="pmx-actions"><a class="pmx-btn pmx-primary" href="https://peacefulmotors.com/dashkit">View dash cam installation</a><a class="pmx-btn" href="https://peacefulmotors.com/book?service=dashcam">Book dash cam installation</a></div></div>';
       out = pmxReplace(out, '<div class="sec" id="how">', dash + '<div class="sec" id="how">');
+      var holdHome = '<div class="pmx-service" id="booking-hold"><h2>$50 inspection booking hold</h2><p>First book an inspection to get your booking reference. Then pay the $50 hold and enter that reference at checkout. The hold is credited to your inspection.</p><div class="pmx-actions"><a class="pmx-btn pmx-primary" href="' + PM_HOLD + '" target="_blank" rel="noopener">Pay $50 booking hold</a><a class="pmx-btn" href="/book">Book an inspection</a></div></div>';
+      var dashMarker = '<div class="pmx-service" id="dashcam">';
+      if (out.indexOf(dashMarker) !== -1) out = pmxReplace(out, dashMarker, holdHome + dashMarker);
+      else if (out.indexOf("<footer") !== -1) out = out.replace("<footer", function() { return holdHome + "<footer"; });
+      else out = pmxReplace(out, "</body>", holdHome + "</body>");
       var quote = '<div class="pmx-service"><h2>Questions before booking?</h2><p>Send a quote request if you are not sure which inspection or service you need.</p><div class="pmx-actions"><a class="pmx-btn" href="' + PM_QUOTE + '">Request a quote</a></div></div>';
       out = pmxReplace(out, '<div class="careers" id="careers">', quote + '<div class="careers" id="careers">');
     }
     if (path === "/book" || path === "/book/") {
-      out = pmxReplace(out, "</aside>", '<p class="pmx-actions" style="flex-direction:column;align-items:stretch"><a class="pmx-btn pmx-primary" href="' + PM_PPI + '">Pay for Standard PPI, $199</a><a class="pmx-btn" href="https://peacefulmotors.com/dashkit">Dash cam installation</a></p></aside>');
+      var payments = '<details class="pmx-service" id="inspection-payments"><summary style="cursor:pointer;font-weight:700;min-height:32px">Pay for another inspection type</summary><ul style="padding-left:20px;line-height:1.8">' + PM_INSPECTIONS.map(function(item) {
+        return '<li><a class="pmx-price-pay" href="' + item[2] + '">' + item[0] + ', $' + item[1] + '</a></li>';
+      }).join("") + '</ul></details>';
+      out = pmxReplace(out, "</aside>", '<p class="pmx-actions" style="flex-direction:column;align-items:stretch"><a class="pmx-btn pmx-primary" href="' + PM_PPI + '">Pay for Standard PPI, $199</a><a class="pmx-btn" href="' + PM_HOLD + '" target="_blank" rel="noopener">Pay $50 booking hold</a><a class="pmx-btn" href="https://peacefulmotors.com/dashkit">Dash cam installation</a></p><p class="note">Get your booking reference by booking first. Enter that reference when paying the hold.</p>' + payments + '</aside>');
     }
     if (path === "/confirmed" || path === "/booking/confirmed") {
       out = pmxReplace(out, "</main>", '<p><a class="pmx-btn" href="https://peacefulmotors.com/dashkit">View dash cam installation</a></p></main>');
@@ -357,9 +382,87 @@ function academyTheme(html) {
   return themed.split('<meta name="theme-color" content="#6c030d">').join('<meta name="theme-color" content="#3730a3">');
 }
 
+var PM_INSPECTIONS = [
+  ["Pre-purchase inspection", "199", "https://book.stripe.com/9B6dR94SVa736g208obo40v"],
+  ["EV / hybrid pre-purchase", "219", "https://book.stripe.com/7sY8wPdprdjf6g27AQbo40w"],
+  ["Exotic / supercar", "279", "https://book.stripe.com/9B65kDfxzgvrawibR6bo40x"],
+  ["Classic / collector", "289", "https://book.stripe.com/eVqfZhclnbb7dIu6wMbo40y"],
+  ["Motorcycle / powersports", "189", "https://book.stripe.com/fZu8wPgBD7YVgUG4oEbo40z"],
+  ["Commercial van / light truck", "329", "https://book.stripe.com/fZu28r8576UR0VIcVabo40A"],
+  ["RV / motorhome", "399", "https://book.stripe.com/9B63cv2KNa730VI1csbo40B"],
+  ["Check-engine / warning lights", "149", "https://book.stripe.com/28E6oH7134MJfQC6wMbo40C"],
+  ["Mechanical concern", "179", "https://book.stripe.com/dRmcN50CF6UR5bY7AQbo40D"],
+  ["Used vehicle for a family member", "179", "https://book.stripe.com/14A3cvfxzdjf1ZMf3ibo40E"],
+  ["I am selling / pre-sale", "199", "https://book.stripe.com/14A9ATdprbb77k608obo40F"],
+  ["Post-repair verification", "129", "https://book.stripe.com/cNiaEX857enj1ZM1csbo40G"]
+];
+
+function pmxPortalFooter(text, host, path) {
+  if (text.indexOf('id="pmx-portal-legal"') !== -1) return text;
+  var academy = host === ACADEMY_HOST;
+  var base = academy ? "https://" + ACADEMY_HOST : "https://peacefulmotors.com";
+  var f = '<footer id="pmx-portal-legal" class="pmx-portal-legal" style="box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:24px 0 0;padding:16px;border-top:1px solid currentColor;font:12px/1.6 system-ui,sans-serif;color:inherit;position:relative">' +
+    '<a style="color:inherit" href="' + base + '/privacy">Privacy</a>' +
+    '<a style="color:inherit" href="' + base + '/terms">Terms</a>' +
+    '<a style="color:inherit" href="' + base + '/disclaimer">Disclaimer</a>' +
+    '<a style="color:inherit" href="' + base + '/cookies">Cookies</a></footer>';
+  var print = '<style>@media print{#pmx-portal-legal{display:none}}</style>';
+  var b = text.toLowerCase().lastIndexOf("</body>");
+  return b === -1 ? text + print + f : text.slice(0, b) + print + f + text.slice(b);
+}
+
+var PM_INSPECT_PAGES = new Set([
+  "/", "/index.html", "/book", "/confirmed", "/booking/confirmed", "/careers", "/join", "/apply",
+  "/staff", "/login", "/report", "/dash", "/new", "/history", "/editor",
+  "/book.html", "/inspect-book.html", "/inspect-confirmed.html", "/privacy", "/terms", "/disclaimer", "/cookies"
+]);
+var PM_ACADEMY_PAGES = new Set([
+  "/", "/index.html", "/plans", "/video-studio", "/login", "/signin", "/signup", "/register", "/dashboard",
+  "/privacy", "/terms", "/disclaimer", "/cookies"
+]);
+
+function pmxExtraRoutes(request, incoming) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  var host = incoming.hostname;
+  if (host !== INSPECT_HOST && host !== ACADEMY_HOST) return null;
+  if (incoming.searchParams.has("api")) return null;
+  var path = incoming.pathname;
+  function respond(body, type, status) {
+    var h = { "content-type": type };
+    if (type.indexOf("text/html") === 0) {
+      h["content-security-policy"] = APP_HTML_CSP;
+      if (host === ACADEMY_HOST) body = academyTheme(body);
+    }
+    return new Response(request.method === "HEAD" ? null : body, { status: status, headers: securityHeaders(new Headers(h)) });
+  }
+  if (path === "/cookies" || path === "/cookies/") {
+    return respond(pmxLegal(host === INSPECT_HOST ? "Peaceful Inspect" : "Peaceful Academy", "cookies"), "text/html; charset=utf-8", 200);
+  }
+  if (host === ACADEMY_HOST && path === "/robots.txt") {
+    return respond("User-agent: *\nAllow: /\nDisallow: /video-studio\nDisallow: /login\nDisallow: /dashboard\n\nSitemap: https://academy.peacefulmotors.com/sitemap.xml\n", "text/plain; charset=utf-8", 200);
+  }
+  if (host === ACADEMY_HOST && path === "/sitemap.xml") {
+    var pages = ["/", "/plans", "/privacy", "/terms", "/disclaimer", "/cookies"];
+    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      pages.map(function(pg) { return "<url><loc>https://academy.peacefulmotors.com" + pg + "</loc><lastmod>2026-12-29</lastmod></url>"; }).join("") +
+      "</urlset>\n";
+    return respond(xml, "application/xml; charset=utf-8", 200);
+  }
+  if (path.indexOf("/api/") === 0 || path === "/api") return null;
+  var normal = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  if (!normal) normal = "/";
+  var known = host === INSPECT_HOST ? PM_INSPECT_PAGES : PM_ACADEMY_PAGES;
+  if (known.has(normal)) return null;
+  // Preserve callback and report links that carry authentication or record parameters.
+  if (incoming.search || path === "/favicon.ico" || path === "/favicon.svg") return null;
+  return respond(pmxLegal(host === INSPECT_HOST ? "Peaceful Inspect" : "Peaceful Academy", "notfound"), "text/html; charset=utf-8", 404);
+}
+
 var worker_default = {
   async fetch(request) {
     const incoming = new URL(request.url);
+    const extraRoute = pmxExtraRoutes(request, incoming);
+    if (extraRoute) return extraRoute;
     if ((incoming.hostname === INSPECT_HOST || incoming.hostname === ACADEMY_HOST) && ["GET", "HEAD"].includes(request.method) && !incoming.searchParams.has("api")) {
       const legalKind = { "/privacy": "privacy", "/privacy/": "privacy", "/terms": "terms", "/terms/": "terms", "/disclaimer": "disclaimer", "/disclaimer/": "disclaimer" }[incoming.pathname];
       if (legalKind) {
@@ -389,6 +492,7 @@ var worker_default = {
           }
           let text = await upstream.text();
           if (incoming.hostname === ACADEMY_HOST) text = academyTheme(pmxEnhance(text, incoming.hostname, incoming.pathname));
+          if (incoming.hostname === APP_HOST) text = pmxPortalFooter(text, incoming.hostname, incoming.pathname);
           return new Response(text, { status: 200, headers });
         }
       } catch (e) { /* fall through to proxy */ }
@@ -460,6 +564,13 @@ var worker_default = {
       let body = rewriteAppLinks(text);
       if (incoming.hostname === INSPECT_HOST || (incoming.hostname === ACADEMY_HOST && (incoming.pathname === "/" || incoming.pathname === "/index.html"))) {
         body = pmxEnhance(body, incoming.hostname, incoming.pathname);
+        headers.delete("etag");
+        headers.delete("content-encoding");
+      }
+      var portalHosts = [OWNER_HOST, "tech.peacefulmotors.com", "customer.peacefulmotors.com", APP_HOST];
+      if (portalHosts.indexOf(incoming.hostname) !== -1 ||
+          (incoming.hostname === ACADEMY_HOST && incoming.pathname !== "/" && incoming.pathname !== "/index.html")) {
+        body = pmxPortalFooter(body, incoming.hostname, incoming.pathname);
         headers.delete("etag");
         headers.delete("content-encoding");
       }
