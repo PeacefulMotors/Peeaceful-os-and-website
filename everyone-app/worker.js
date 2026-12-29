@@ -330,6 +330,33 @@ function pmxEnhance(text, host, path) {
 }
 
 
+
+// Peaceful Academy identity (2026-12-29): Academy was switched to the Peaceful Motors maroon on 2026-12-17.
+// Academy now uses its own deep indigo theme. Colors only: theme variables and color declarations.
+// Applies only to academy.peacefulmotors.com HTML. Inspect, owner, tech, and customer hosts are unchanged.
+var ACADEMY_THEME_CSS = [
+":root{--academy:#3730a3;--academy-dark:#312e81;--academy-accent:#4338ca;--academy-on-dark:#c7d2fe;--maroon:var(--academy)!important;--maroon-dark:var(--academy-dark)!important;--maroon-accent:var(--academy-accent)!important;--deep:var(--academy-dark)!important}",
+".pmx-header{border-bottom-color:var(--academy)!important}",
+".pmx-cta a,.pmx-btn{border-color:var(--academy)!important;color:var(--academy)!important}",
+".pmx-cta a.pmx-primary,.pmx-btn.pmx-primary{background:var(--academy)!important;border-color:var(--academy)!important;color:#fff!important}",
+".pmx-service{border-top-color:var(--academy)!important}",
+".pmx-legal a,.pmx-legal-doc a,.pmx-academy-brand,.pmx-price-pay{color:var(--academy)!important}",
+".pmx-legal-doc h1{color:var(--academy)}",
+".pmx-academy-nav{background:var(--academy)!important}",
+".pmx-academy-nav .pmx-cta a,.pmx-academy-nav .pmx-cta a.pmx-primary{background:#fffdf8!important;border-color:#fffdf8!important;color:var(--academy)!important}",
+"[style*=\"color:#6c030d\"]{color:var(--academy)!important}",
+"[style*=\"solid #6c030d\"]{border-left-color:var(--academy)!important}",
+".stageCaption{background:rgba(55,48,163,.35)!important;border-left-color:var(--academy-accent)!important}",
+"footer:not(.pmx-footer) .pmx-legal a{color:var(--academy-on-dark)!important}",
+"footer:not(.pmx-footer) .pmx-updated{color:#d6d3d1!important}"
+].join("\n");
+function academyTheme(html) {
+  if (typeof html !== "string" || html.indexOf('id="academy-theme"') !== -1) return html;
+  var tag = '<style id="academy-theme">' + ACADEMY_THEME_CSS + '</style>';
+  var themed = html.indexOf("</head>") !== -1 ? html.replace("</head>", function () { return tag + "</head>"; }) : tag + html;
+  return themed.split('<meta name="theme-color" content="#6c030d">').join('<meta name="theme-color" content="#3730a3">');
+}
+
 var worker_default = {
   async fetch(request) {
     const incoming = new URL(request.url);
@@ -337,7 +364,8 @@ var worker_default = {
       const legalKind = { "/privacy": "privacy", "/privacy/": "privacy", "/terms": "terms", "/terms/": "terms", "/disclaimer": "disclaimer", "/disclaimer/": "disclaimer" }[incoming.pathname];
       if (legalKind) {
         const legalHeaders = securityHeaders(new Headers({ "content-type": "text/html; charset=utf-8", "content-security-policy": APP_HTML_CSP }));
-        const legalHtml = pmxLegal(incoming.hostname === INSPECT_HOST ? "Peaceful Inspect" : "Peaceful Academy", legalKind);
+        let legalHtml = pmxLegal(incoming.hostname === INSPECT_HOST ? "Peaceful Inspect" : "Peaceful Academy", legalKind);
+        if (incoming.hostname === ACADEMY_HOST) legalHtml = academyTheme(legalHtml);
         return new Response(request.method === "HEAD" ? null : legalHtml, { status: 200, headers: legalHeaders });
       }
     }
@@ -360,7 +388,7 @@ var worker_default = {
             return new Response(null, { status: 200, headers });
           }
           let text = await upstream.text();
-          if (incoming.hostname === ACADEMY_HOST) text = pmxEnhance(text, incoming.hostname, incoming.pathname);
+          if (incoming.hostname === ACADEMY_HOST) text = academyTheme(pmxEnhance(text, incoming.hostname, incoming.pathname));
           return new Response(text, { status: 200, headers });
         }
       } catch (e) { /* fall through to proxy */ }
@@ -432,6 +460,11 @@ var worker_default = {
       let body = rewriteAppLinks(text);
       if (incoming.hostname === INSPECT_HOST || (incoming.hostname === ACADEMY_HOST && (incoming.pathname === "/" || incoming.pathname === "/index.html"))) {
         body = pmxEnhance(body, incoming.hostname, incoming.pathname);
+        headers.delete("etag");
+        headers.delete("content-encoding");
+      }
+      if (incoming.hostname === ACADEMY_HOST) {
+        body = academyTheme(body);
         headers.delete("etag");
         headers.delete("content-encoding");
       }

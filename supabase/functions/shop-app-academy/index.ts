@@ -17,9 +17,9 @@ const html = `<!doctype html>
   --line:#E6DDD5;
   --ink:#1E1A18;
   --muted:#5C534E;
-  --maroon:#6c030d;
-  --maroon-dark:#54020a;
-  --maroon-accent:#8a0a16;
+  --maroon:#3730a3;
+  --maroon-dark:#312e81;
+  --maroon-accent:#4338ca;
   --pass:#2E6B3E;
 }
 *{box-sizing:border-box}
@@ -89,8 +89,8 @@ input:focus,select:focus{outline:2px solid var(--maroon);outline-offset:1px}
     <p><a href="https://owner.peacefulmotors.com/">Account access and password reset</a></p>
   </section>
 
-  <section id="hiring" class="card" style="border-left:5px solid #6c030d">
-    <h2 style="margin-top:0;color:#6c030d">We&rsquo;re hiring</h2>
+  <section id="hiring" class="card" style="border-left:5px solid var(--maroon)">
+    <h2 style="margin-top:0;color:var(--maroon)">We&rsquo;re hiring</h2>
     <p class="muted">Peaceful Motors is growing across Greater St. Louis. Start your career with paid training through Peaceful Academy. ASE-certified or experienced in any trade welcome.</p>
     <a class="btn primary" href="https://inspect.peacefulmotors.com/#careers">Apply now</a>
   </section>
@@ -148,7 +148,7 @@ input:focus,select:focus{outline:2px solid var(--maroon);outline-offset:1px}
         <div class="tabs" style="justify-content:space-between">
           <div>
             <button onclick="show('modules')">&larr; Back to Courses</button>
-            <strong id="testTitle" style="margin-left:10px;color:#6c030d;font-family:Georgia,'Times New Roman',serif;font-size:18px"></strong>
+            <strong id="testTitle" style="margin-left:10px;color:var(--maroon);font-family:Georgia,'Times New Roman',serif;font-size:18px"></strong>
           </div>
           <span id="progText" class="pill">Answered 0 / 0</span>
         </div>

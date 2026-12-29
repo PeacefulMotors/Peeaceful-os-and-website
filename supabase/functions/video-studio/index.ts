@@ -18,9 +18,9 @@ const html = `<!doctype html>
   --line:#E6DDD5;
   --ink:#1E1A18;
   --muted:#5C534E;
-  --maroon:#6c030d;
-  --maroon-dark:#54020a;
-  --maroon-accent:#8a0a16;
+  --maroon:#3730a3;
+  --maroon-dark:#312e81;
+  --maroon-accent:#4338ca;
   --pass:#2E6B3E;
 }
 *{box-sizing:border-box}
@@ -60,7 +60,7 @@ input:focus,select:focus{outline:2px solid var(--maroon);outline-offset:1px}
 .stageTop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .stageBadge{background:var(--maroon);color:#FFFFFF;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .stageVisual{font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,3.2vw,32px);color:#FBF8F5;margin:14px 0 8px}
-.stageCaption{font-size:clamp(15px,2vw,19px);line-height:1.55;color:#F3ECE6;background:rgba(108,3,13,.35);border-left:4px solid #8a0a16;padding:12px 14px;border-radius:8px}
+.stageCaption{font-size:clamp(15px,2vw,19px);line-height:1.55;color:#F3ECE6;background:rgba(55,48,163,.35);border-left:4px solid #4338ca;padding:12px 14px;border-radius:8px}
 .stageBarWrap{background:rgba(255,255,255,.2);height:8px;border-radius:999px;overflow:hidden;margin-top:16px}
 .stageBar{height:100%;background:#FFFFFF;width:0%;transition:width .25s linear}
 .videoBox{width:100%;border-radius:12px;background:#1E1A18;max-height:460px;margin:10px 0}
@@ -138,7 +138,7 @@ input:focus,select:focus{outline:2px solid var(--maroon);outline-offset:1px}
         <span id="pTag" class="pill"></span>
         <button type="button" onclick="closePlayer()">Close Player</button>
       </div>
-      <h2 id="pTitle" style="margin:8px 0 4px;color:#6c030d"></h2>
+      <h2 id="pTitle" style="margin:8px 0 4px;color:var(--maroon)"></h2>
 
       <video id="videoEl" class="videoBox hidden" controls playsinline preload="metadata"></video>
 
@@ -179,7 +179,7 @@ input:focus,select:focus{outline:2px solid var(--maroon);outline-offset:1px}
         <p id="pSafety" class="muted" style="margin:4px 0 0"></p>
       </div>
       <details class="card" style="margin:10px 0">
-        <summary style="cursor:pointer;font-weight:700;color:#6c030d">Full Lesson Transcript &amp; Objectives</summary>
+        <summary style="cursor:pointer;font-weight:700;color:var(--maroon)">Full Lesson Transcript &amp; Objectives</summary>
         <p id="pTranscript" class="muted" style="margin-top:8px"></p>
         <ul id="pObjectives" class="muted"></ul>
       </details>
@@ -187,7 +187,7 @@ input:focus,select:focus{outline:2px solid var(--maroon);outline-offset:1px}
 
     <div id="quizView" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2 id="qTitle" style="margin:0;color:#6c030d"></h2>
+        <h2 id="qTitle" style="margin:0;color:var(--maroon)"></h2>
         <button type="button" onclick="closePlayer()">Close</button>
       </div>
       <p class="muted">5 questions | 80% required | server-scored and saved.</p>
