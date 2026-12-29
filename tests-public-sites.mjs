@@ -145,3 +145,8 @@ assert.equal(im.status, 200); assert((await im.text()).includes('<loc>https://in
 const ir = await router.fetch(new Request('https://inspect.peacefulmotors.com/robots.txt'));
 assert((await ir.text()).includes('Sitemap: https://inspect.peacefulmotors.com/sitemap.xml'));
 console.log('PASS: local search checks.');
+
+// book.peacefulmotors.com is a short address for the booking page.
+const bk = await commercial.fetch(new Request('https://book.peacefulmotors.com/anything?service=diagnostics'), env);
+assert.equal(bk.status, 301); assert.equal(bk.headers.get('location'), 'https://peacefulmotors.com/book?service=diagnostics');
+console.log('PASS: book address.');
