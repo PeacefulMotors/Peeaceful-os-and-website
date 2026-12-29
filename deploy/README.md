@@ -1,3 +1,5 @@
+> Update December 29, 2026: The commercial Worker and all of its public assets were restored to `deploy/commercial-worker/` and checked against the live site. The missing-file notes below describe the October 5 state. See the root [README](../README.md) for current deployment instructions.
+
 # Deploy source map (Peaceful Motors Workers)
 
 Paths under `deploy/**` are **manual** source mirrors. They do **not** match `everyone-app/**`, so the only CI workflow (`deploy-cloudflare-app-router.yml`) does **not** run from these commits. Do not enable CI deploy from this tree.

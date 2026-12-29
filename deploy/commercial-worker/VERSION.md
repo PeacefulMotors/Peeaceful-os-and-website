@@ -1,6 +1,7 @@
 # peaceful-motors-free-commercial
 
-- Production version: `880dba0c-4bde-4d2e-aaf0-67c0bfad9be3` (100%)
-- Rollback: `4315c22e-445b-4efc-a628-703dd7303b6c`
-- Bundle: full `dist/index.js` + `public/**` (sha256 dist `0b0e7ebc2d65509d…`)
-- Note: as of Oct 5 final-pass sync, GitHub `dist/index.js` may still be a pointer until commit `6842396` is pushed. Deploy only from the Cloudflare live version or the local `commercial-ppi` tree.
+December 29, 2026: This directory now contains the complete Worker recovered from production version \`880dba0c-4bde-4d2e-aaf0-67c0bfad9be3\`, plus the \`/disclaimer\` route, and the complete public asset set.
+
+Previous production version before the December 29 call-path changes: \`880dba0c-4bde-4d2e-aaf0-67c0bfad9be3\`.
+
+Run \`node tests-public-sites.mjs\` from the repository root before deploying. See the root README for deployment steps.
