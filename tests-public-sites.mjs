@@ -37,7 +37,7 @@ function check(html, label, academy = false) {
 }
 
 const pages = {
-  '/': 'index.html', '/services': 'services.html', '/prices': 'prices.html',
+  '/': 'index.html', '/services': 'services.html', '/prices': 'prices.html', '/pay': 'pay.html',
   '/explore': 'explore.html', '/terms': 'terms.html', '/privacy': 'privacy.html',
   '/disclaimer': 'disclaimer.html', '/warranty': 'warranty.html', '/policies': 'policies.html',
   '/limits-and-liability': 'limits-and-liability.html', '/book': 'book.html',
