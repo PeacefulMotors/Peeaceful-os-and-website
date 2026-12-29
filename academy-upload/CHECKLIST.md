@@ -5,7 +5,7 @@ This is the free pilot: narrated slides plus free, local Kokoro text-to-speech, 
 
 ## Start here
 
-- [ ] Playback prerequisites below are fixed and deployed.
+- [ ] Playback prerequisites below are fixed and deployed. (Player and browser policy deployed; storage policy awaits Frederick.)
 - [ ] All rendered videos have been watched and approved.
 - [ ] Dry run passes.
 - [ ] One real lesson is uploaded and checked before uploading the rest.
@@ -24,59 +24,42 @@ As of this check, `public.training_video_lessons` had **558** lessons, all with 
 
 ## 0. Fix private playback before publishing
 
-**Current playback is blocked.** Do not make the bucket public to work around this.
+Updated December 29, 2026 (CT). The player and browser-policy fixes are deployed. **The storage policy is still waiting for Frederick's approval and has not been applied.** Keep the `peaceful-videos` bucket private.
 
-- Video Studio v11 ([live page](https://academy.peacefulmotors.com/video-studio), source `supabase/functions/video-studio/index.ts`) puts `training_video_lessons.published_url` directly into the video element's `src`. It creates a one-hour signed URL only for its fallback, which reads `video_library.object_path`.
-- Video Library v5 lists only rows in `video_library` for the signed-in owner/admin's shop. It calls `createSignedUrl(r.object_path, 3600)` on `peaceful-videos`. It does not read lesson `published_url`, so these lesson uploads will not appear there automatically.
-- The live Academy page sends `media-src 'self' data: blob: https://*.r2.dev`. The browser therefore blocks video served directly from Supabase Storage.
-- The bucket's direct read policy allows owners/admins to read only folders named for their shop. There is no read policy for `ase/` lessons for other Academy staff.
+1. **Done: signed playback.** [Video Studio](https://academy.peacefulmotors.com/video-studio), source [`supabase/functions/video-studio/index.ts`](../supabase/functions/video-studio/index.ts), is deployed as Supabase Edge Function version 12. When `training_video_lessons.published_url` refers to a file in `peaceful-videos`, the player uses the signed-in user's browser session to call `sb.storage.from('peaceful-videos').createSignedUrl(objectPath, 3600)`. The signed link expires after one hour and is renewed whenever the lesson is opened. Other URLs retain their existing behavior. If signing fails, the player shows the interactive lesson. Lessons without `published_url` retain the existing `video_library` fallback. The function's `verify_jwt` setting remains `false`, as before, because the function serves a public sign-in page; Supabase database and storage policies still enforce the signed-in user's access.
+2. **Done: browser media policy.** [`everyone-app/worker.js`](../everyone-app/worker.js) now adds only `https://xsqjskbcmsjzkumbsrti.supabase.co` to `media-src` in `APP_HTML_CSP`. Cloudflare Worker `peaceful-os-app-router` deployment: `715f04c9-4100-4a66-875b-ca381b2c45ce`. The live Video Studio returns:
+   `media-src 'self' data: blob: https://*.r2.dev https://xsqjskbcmsjzkumbsrti.supabase.co`.
+   All other CSP directives are unchanged. A separate existing Cloudflare zone rule, **Peaceful application HTML headers**, overrides headers only on root pages such as `https://academy.peacefulmotors.com/`. That root page links to Video Studio and does not play lesson videos itself, so the rule was left unchanged.
+3. **Pending owner approval: storage read policy.** [`supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql`](../supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql) grants authenticated users read-only access to objects under `peaceful-videos/ase/` only when a `public.staff` row has `user_id = auth.uid()`. This is the same staff check used by `training_video_lessons`. It grants no upload, update, or delete permissions and leaves existing policies unchanged.
 
 The uploader stores this stable private reference in `published_url`:
 
 `https://xsqjskbcmsjzkumbsrti.supabase.co/storage/v1/object/authenticated/peaceful-videos/ase/A1/A1-overview.mp4`
 
-This reference does not expire and contains no secret. It is **not** directly playable by a browser. The player must turn it into a fresh signed URL. The uploader does not store public URLs or expiring signed URLs.
+This reference contains no secret and does not expire. Video Studio converts it into a fresh signed URL for playback.
 
-Before the first commit, make these separate, owner-approved changes:
+Video Library still lists only rows in `video_library` for the signed-in owner/admin's shop and signs `video_library.object_path`. These lesson uploads are played in Video Studio and do not automatically appear in Video Library.
 
-1. In `everyone-app/worker.js`, add `https://xsqjskbcmsjzkumbsrti.supabase.co` to the `media-src` directive of `APP_HTML_CSP`. Deploy the Cloudflare router. Keep the bucket private.
-2. Add a narrowly scoped Storage read policy in Supabase. The following matches the existing staff read access on `training_video_lessons` and covers only A1-A8 lesson videos:
+The uploader checks the live Video Studio for signed-playback support and the media policy. Those live checks now pass, but actual playback still requires the storage policy and a real rendered video.
 
-```sql
-create policy "staff read ase lesson videos"
-on storage.objects for select to authenticated
-using (
-  bucket_id = 'peaceful-videos'
-  and name ~ '^ase/A[1-8]/A[1-8]-[a-z0-9-]+\.mp4$'
-  and exists (select 1 from public.staff s where s.user_id = auth.uid())
-);
-```
+### Remaining owner steps
 
-3. In `supabase/functions/video-studio/index.ts`, replace the current first branch inside `resolveVideoUrl(l)`:
+1. **Apply the policy.** Frederick reviews the [storage migration](https://github.com/PeacefulMotors/Peeaceful-os-and-website/blob/main/supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql) and copies its full contents. Open the [Supabase SQL Editor](https://supabase.com/dashboard/project/xsqjskbcmsjzkumbsrti/sql/new), paste the SQL, and click **Run** once. This applies the policy. Running it again does not create a duplicate. Confirm that **Storage > peaceful-videos > Policies** lists `staff read ase lesson videos` as a SELECT policy, and leave the bucket private.
+2. **Render the videos** for free using section 1, watch and approve them, and name them using section 2. Do not upload placeholder videos.
+3. **Paste the service-role key** yourself into your own terminal using section 3. No Cloudflare or GitHub secret is required for playback.
+4. **Run the uploader with `--dry-run` first, then `--commit`** after the dry run passes:
 
-```javascript
-  if (l.published_url) return l.published_url;
-```
+   ```bash
+   node academy-upload/upload-a1-a8.mjs "$HOME/academy-renders" --dry-run
+   node academy-upload/upload-a1-a8.mjs "$HOME/academy-renders" --commit
+   ```
 
-with:
+   Preferably start with one approved lesson, as described in section 5, and verify playback as an owner and as a staff learner using section 6 before uploading the rest.
 
-```javascript
-  if (l.published_url) {
-    // academy-private-video-signing:v1
-    const privatePrefix = URL + '/storage/v1/object/authenticated/peaceful-videos/ase/';
-    if (l.published_url.startsWith(privatePrefix)) {
-      const objectPath = 'ase/' + l.course_key + '/' + l.lesson_key + '.mp4';
-      if (l.published_url !== URL + '/storage/v1/object/authenticated/peaceful-videos/' + objectPath) return null;
-      const { data, error } = await sb.storage.from('peaceful-videos').createSignedUrl(objectPath, 3600);
-      return !error && data?.signedUrl ? data.signedUrl : null;
-    }
-    return l.published_url;
-  }
-```
+### Manual redeployment
 
-Deploy the updated Video Studio without changing its `verify_jwt` setting. The comment marker is what the uploader checks for. If signing fails, the player returns to the interactive lesson.
-
-The uploader checks the live Video Studio for signed-playback support and the media policy. **Until both checks pass, dry runs still work, but `--commit` stops before writing anything.** Storage policies still need the separate review above.
+- **Router:** compare the live Cloudflare router with `everyone-app/worker.js`, then upload that file as the `worker.js` module to `peaceful-os-app-router`. Preserve compatibility date `2024-09-23`, routes, and bindings. The repository's `everyone-app/wrangler.jsonc` contains a different compatibility date and does not list every existing route, so do not use a plain Wrangler deploy without reviewing that configuration. See the [root README](../README.md).
+- **Video Studio:** compare the deployed function with `supabase/functions/video-studio/index.ts`. Deploy that single file as `index.ts` to Supabase Edge Function `video-studio` through the Supabase connector's deploy tool or the dashboard. Preserve the existing `verify_jwt = false` setting (with the Supabase CLI, add `--no-verify-jwt`). Then check [Video Studio](https://academy.peacefulmotors.com/video-studio).
 
 ## 1. Render the videos for free
 
@@ -270,7 +253,7 @@ To replace a video, roll it back first. The uploader will still refuse to overwr
 ## Local tests
 
 ```bash
-node --test academy-upload/upload-a1-a8.test.mjs
+node --test academy-upload/upload-a1-a8.test.mjs supabase/tests/video-studio-signing.test.mjs
 ```
 
 Tests use a local synthetic file and a mocked Supabase service. They do not contact Supabase.

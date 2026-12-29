@@ -63,7 +63,7 @@ var RAW_LINK_REWRITES = [
   ['href="' + SUPABASE_BASE + '/inspect"', 'href="https://' + INSPECT_HOST + '/"'],
   ["href='" + SUPABASE_BASE + "/inspect'", "href='https://" + INSPECT_HOST + "/'"]
 ];
-var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: https://*.r2.dev; media-src 'self' data: blob: https://*.r2.dev; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://*.r2.dev https://vpic.nhtsa.dot.gov https://*.peacefulmotors.com https://peacefulmotors.com https://cloudflareinsights.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://*.peacefulmotors.com https://peacefulmotors.com https://checkout.stripe.com";
+var APP_HTML_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: https://*.r2.dev; media-src 'self' data: blob: https://*.r2.dev https://xsqjskbcmsjzkumbsrti.supabase.co; connect-src 'self' https://xsqjskbcmsjzkumbsrti.supabase.co https://*.r2.dev https://vpic.nhtsa.dot.gov https://*.peacefulmotors.com https://peacefulmotors.com https://cloudflareinsights.com; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://*.peacefulmotors.com https://peacefulmotors.com https://checkout.stripe.com";
 
 function securityHeaders(headers) {
   headers.set("X-Content-Type-Options", "nosniff");

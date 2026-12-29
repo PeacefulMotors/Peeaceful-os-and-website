@@ -340,7 +340,38 @@ function scenesFor(l) {
 }
 
 async function resolveVideoUrl(l) {
-  if (l.published_url) return l.published_url;
+  if (l.published_url) {
+    // academy-private-video-signing:v1
+    const storageOrigin = 'https://xsqjskbcmsjzkumbsrti.supabase.co';
+    const reference = String(l.published_url);
+    let privateMatch = null;
+    for (const kind of ['authenticated/', 'public/', 'sign/', '']) {
+      const prefix = storageOrigin + '/storage/v1/object/' + kind + 'peaceful-videos/';
+      if (reference.startsWith(prefix)) {
+        privateMatch = [reference, reference.slice(prefix.length).split('?')[0].split('#')[0]];
+        break;
+      }
+    }
+    if (privateMatch) {
+      let objectPath;
+      try {
+        const segments = privateMatch[1].split('/').map(decodeURIComponent);
+        if (segments.some(p => !p || p === '.' || p === '..' || p.includes('/') || p.includes(String.fromCharCode(92)))) return null;
+        objectPath = segments.join('/');
+      } catch (e) {
+        return null;
+      }
+      try {
+        const { data: authData, error: authError } = await sb.auth.getSession();
+        if (authError || !authData?.session) return null;
+        const { data, error } = await sb.storage.from('peaceful-videos').createSignedUrl(objectPath, 3600);
+        return !error && data?.signedUrl ? data.signedUrl : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    return l.published_url;
+  }
   const lib = l.course_key && libVideos[l.course_key];
   if (lib && lib.object_path) {
     const { data } = await sb.storage.from('peaceful-videos').createSignedUrl(lib.object_path, 3600);
