@@ -73,6 +73,22 @@ Stripe products and links below were checked read-only on December 29, 2026. No 
 
 Quote requests can go to the existing Peaceful Leads form at https://leads.peacefulmotors.com/#estimate.
 
+### Optional Stripe links not yet created
+
+Checked read-only against Stripe on December 29, 2026. These are optional, and nothing new was created in Stripe.
+
+| Suggested product name | Price | Current status |
+|---|---|---|
+| Peaceful Motors Fleet — Fleet 10 | $960/month | Optional. No matching Stripe product, price, or payment link exists. Quoted by phone at 314-919-7456 until a link exists. |
+| Peaceful Motors Fleet — Fleet 15 | $1,410/month | Optional. No matching Stripe product, price, or payment link exists. Quoted by phone at 314-919-7456 until a link exists. |
+| Peaceful Motors — Mobile Labor (custom amount) | Customer enters the approved amount | Optional only. No dedicated mobile-labor link exists. Create one only if Frederick wants a separate link; until then, continue billing after written approval. |
+
+Stripe already has these active custom-amount links, which Frederick can optionally reuse after he has given the customer the approved amount:
+
+- [Peaceful Motors - Payment](https://buy.stripe.com/dRm8wPadf0wt6g29IYbo40s): general payment, $5 to $10,000.
+- [Peaceful Motors - Parts Payment](https://buy.stripe.com/4gM6oH8577YVfQC7AQbo40r): parts, $5 to $5,000.
+- [Peaceful Motors Inspection Payment](https://buy.stripe.com/4gM7sLbhjfrn5bY6wMbo40H): inspections, minimum $1.
+
 ## Cloudflare Web Analytics
 
 Cloudflare Web Analytics is free. Cloudflare reported automatic Web Analytics installation enabled for the `peacefulmotors.com` zone on December 29, 2026, so no manual snippet was added. To check or enable it, open Cloudflare Dashboard, select `peacefulmotors.com`, and open Web Analytics. For a manual setup, add the zone in Web Analytics and copy only the public beacon token into a script served in accordance with the site's Content-Security-Policy. The Motors CSP currently allows only same-origin scripts, so a manual beacon would also require allowing `https://static.cloudflareinsights.com` and connecting to `https://cloudflareinsights.com`. Do not duplicate automatic and manual snippets.
@@ -102,3 +118,24 @@ Some newer Android versions restrict SMS permissions for apps installed outside 
 - On either phone, save the message above as a keyboard text replacement or note and send it manually after a missed call.
 
 MacroDroid reference: https://wiki.macrodroid.com/wiki/index.php?title=Trigger:_Call_Missed
+
+## Academy videos: storage policy and upload
+
+A1–A8 covers **32 lessons** (eight courses, four lessons each). Videos go into the **private** Supabase bucket `peaceful-videos`. Keep that bucket private. Each file must be **under 50 MB**, the Supabase Free plan limit; the uploader rejects files of 50,000,000 bytes or larger.
+
+1. **Apply the storage policy once.** Copy the full contents of [supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql](supabase/migrations/202612290001_staff_read_ase_lesson_videos.sql). Open **Supabase → project xsqjskbcmsjzkumbsrti → [SQL Editor](https://supabase.com/dashboard/project/xsqjskbcmsjzkumbsrti/sql/new)**, paste the SQL, and click **Run**.
+2. **Render the videos.** Put only real, reviewed lesson videos in `$HOME/academy-renders`, named by lesson key, for example `A1-overview.mp4`. See [academy-upload/CHECKLIST.md](academy-upload/CHECKLIST.md) for rendering and naming.
+3. **Set the environment variables** in your own terminal: `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Frederick enters these himself. Do not commit them.
+4. From the repository root, run the dry run first:
+
+   ```bash
+   node academy-upload/upload-a1-a8.mjs "$HOME/academy-renders" --dry-run
+   ```
+
+5. If the dry run passes, run the upload:
+
+   ```bash
+   node academy-upload/upload-a1-a8.mjs "$HOME/academy-renders" --commit
+   ```
+
+Preferably upload one reviewed lesson first and check playback before uploading the rest.
