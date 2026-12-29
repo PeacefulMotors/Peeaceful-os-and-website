@@ -20,7 +20,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
   const resendKey = Deno.env.get("RESEND_API_KEY") || "";
-  const emailFrom = Deno.env.get("EMAIL_FROM") || "Peaceful Motors <inbox@send.peacefulmotors.com>";
+  const emailFrom = Deno.env.get("EMAIL_FROM") || "Peaceful Motors <support@send.peacefulmotors.com>";
 
   if (req.method === "GET") {
     return json({

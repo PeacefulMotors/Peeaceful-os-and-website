@@ -11,6 +11,30 @@ The SQL is safe to run again: it creates the read-only policy only if a policy w
 
 # Peaceful Motors, Peaceful Inspect, and Peaceful Academy
 
+## Owner 1-minute: email secrets and sender addresses
+
+Frederick enters these himself in **Supabase → project xsqjskbcmsjzkumbsrti → Edge Functions → Secrets**:
+
+| Name | What to enter |
+| --- | --- |
+| `RESEND_API_KEY` | A sending-access key from Resend → API Keys |
+| `EMAIL_FROM` | `Peaceful Motors <support@send.peacefulmotors.com>` |
+| `RESEND_WEBHOOK_SECRET` | Signing secret of the Resend webhook for incoming mail to `resend-inbound` |
+| `BILLING_EMAIL_FROM` | Optional. Leave unset to keep payment receipts on the verified root domain |
+
+`inbox-send` defaults to `Peaceful Motors <support@send.peacefulmotors.com>`. An existing `EMAIL_FROM` value overrides this default. Incoming mail addressed to `inbox@send.peacefulmotors.com` is unchanged.
+
+Before the `send.peacefulmotors.com` address can deliver, Frederick needs to add its DKIM record. The public value and steps are in [Peaceful Leads README](https://github.com/PeacefulMotors/peaceful-motors-lead-engine#one-dns-record-to-add-resend-dkim).
+
+`stripe-subscription-webhook` keeps its default `Peaceful Motors Billing <billing@peacefulmotors.com>`, because `peacefulmotors.com` is already verified in Resend. This keeps payment receipts working while the sending subdomain is being verified. After verifying `send.peacefulmotors.com`, Frederick can set `BILLING_EMAIL_FROM` to `Peaceful Motors Billing <support@send.peacefulmotors.com>` himself if he wants all mail on that subdomain.
+
+Before deploying `inbox-send`, compare the repository file with the deployed Supabase Edge Function. On December 29, 2026, the deployed function differed from the repository in its staff authorization check and its fallback for the Resend key. Do not overwrite the deployed function with the repository copy until those differences are reviewed.
+
+The `peaceful-motors-app` Worker has explicitly configured `EMAIL_FROM=Peaceful Motors <frederickM@peacefulmotors.com>` on the verified root domain. This existing setting was left unchanged.
+
+---
+
+
 Last updated December 29, 2026.
 
 ## Live sites and how to redeploy
