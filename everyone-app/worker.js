@@ -435,6 +435,13 @@ function pmxExtraRoutes(request, incoming) {
     }
     return new Response(request.method === "HEAD" ? null : body, { status: status, headers: securityHeaders(new Headers(h)) });
   }
+  if (host === INSPECT_HOST && path === "/robots.txt") {
+    return respond("User-agent: *\nAllow: /\n\nSitemap: https://" + INSPECT_HOST + "/sitemap.xml\n", "text/plain; charset=utf-8", 200);
+  }
+  if (host === INSPECT_HOST && path === "/sitemap.xml") {
+    var urls = ["/", "/book", "/privacy", "/terms", "/disclaimer"].map(function (p) { return "<url><loc>https://" + INSPECT_HOST + p + "</loc></url>"; }).join("");
+    return respond('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>\n", "application/xml; charset=utf-8", 200);
+  }
   if (path === "/cookies" || path === "/cookies/") {
     return respond(pmxLegal(host === INSPECT_HOST ? "Peaceful Inspect" : "Peaceful Academy", "cookies"), "text/html; charset=utf-8", 200);
   }

@@ -135,3 +135,13 @@ const inspectBook = await (await router.fetch(new Request('https://inspect.peace
 const stripeLinks = [...inspectBook.matchAll(/https:\/\/book\.stripe\.com\/[A-Za-z0-9_]+/g)].map((m) => m[0]);
 assert.equal(new Set(stripeLinks).size, 13, 'Inspect booking payment links');
 console.log('PASS: public Motors, Inspect, and Academy pages, booking paths, legal pages, 404s, and portal footers.');
+
+// Local search: town names, service area data and a sitemap for both sites.
+for (const [file, word] of [['index.html', 'Belleville'], ['index.html', 'Mobile Mechanic in St. Louis'], ['services.html', 'Mobile Mechanic Services'], ['prices.html', 'Mobile Mechanic Prices']]) assert(read(new URL(file, pub)).includes(word), file + ': ' + word);
+const ld = JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(read(new URL('index.html', pub)))[1]);
+assert(ld.areaServed.some((a) => a.name === 'Belleville, IL') && ld.areaServed.length >= 10, 'service area towns');
+const im = await router.fetch(new Request('https://inspect.peacefulmotors.com/sitemap.xml'));
+assert.equal(im.status, 200); assert((await im.text()).includes('<loc>https://inspect.peacefulmotors.com/</loc>'));
+const ir = await router.fetch(new Request('https://inspect.peacefulmotors.com/robots.txt'));
+assert((await ir.text()).includes('Sitemap: https://inspect.peacefulmotors.com/sitemap.xml'));
+console.log('PASS: local search checks.');
