@@ -1,0 +1,258 @@
+[
+  {
+    "id": "46e70f2c-e320-47ea-8f2f-8555be9bc15a",
+    "course_key": "A1",
+    "lesson_key": "A1-diagnosis",
+    "slug": "A1-diagnosis",
+    "title": "A1 | Engine Repair - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "5005af21-29e9-4780-821d-fd7aa0dc4d0c",
+    "course_key": "A1",
+    "lesson_key": "A1-overview",
+    "slug": "A1-overview",
+    "title": "A1 | Engine Repair - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "ab944c1d-7789-4e5c-ac17-a05bddfab2c0",
+    "course_key": "A1",
+    "lesson_key": "A1-procedure",
+    "slug": "A1-procedure",
+    "title": "A1 | Engine Repair - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "c48ce151-5454-4eea-861a-e58a6ce6f892",
+    "course_key": "A1",
+    "lesson_key": "A1-review",
+    "slug": "A1-review",
+    "title": "A1 | Engine Repair - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  },
+  {
+    "id": "d89a16ff-49d6-442f-8ecb-6f1f7d538a5e",
+    "course_key": "A2",
+    "lesson_key": "A2-diagnosis",
+    "slug": "A2-diagnosis",
+    "title": "A2 | Automatic Transmission / Transaxle - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "1557c0c1-5fc9-4eb0-b733-333e8250cafd",
+    "course_key": "A2",
+    "lesson_key": "A2-overview",
+    "slug": "A2-overview",
+    "title": "A2 | Automatic Transmission / Transaxle - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "24be1e2a-003d-4658-a679-5c31e7466b49",
+    "course_key": "A2",
+    "lesson_key": "A2-procedure",
+    "slug": "A2-procedure",
+    "title": "A2 | Automatic Transmission / Transaxle - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "dffa4c66-0a3c-4e70-be94-f5690d7dda34",
+    "course_key": "A2",
+    "lesson_key": "A2-review",
+    "slug": "A2-review",
+    "title": "A2 | Automatic Transmission / Transaxle - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  },
+  {
+    "id": "bb017875-a87f-4d11-8395-91a781e801ed",
+    "course_key": "A3",
+    "lesson_key": "A3-diagnosis",
+    "slug": "A3-diagnosis",
+    "title": "A3 | Manual Drive Train & Axles - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "f82f29c5-be14-4940-a304-7a06f79c04ce",
+    "course_key": "A3",
+    "lesson_key": "A3-overview",
+    "slug": "A3-overview",
+    "title": "A3 | Manual Drive Train & Axles - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "88b09d0b-d8f8-4572-90d2-32d7a447b6ed",
+    "course_key": "A3",
+    "lesson_key": "A3-procedure",
+    "slug": "A3-procedure",
+    "title": "A3 | Manual Drive Train & Axles - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "966bc18c-03cb-4521-b531-27d37fec3abb",
+    "course_key": "A3",
+    "lesson_key": "A3-review",
+    "slug": "A3-review",
+    "title": "A3 | Manual Drive Train & Axles - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  },
+  {
+    "id": "93b017ac-bee3-43cf-af92-0404a109e960",
+    "course_key": "A4",
+    "lesson_key": "A4-diagnosis",
+    "slug": "A4-diagnosis",
+    "title": "A4 | Suspension & Steering - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "4ff6c26c-cacc-4a4d-a127-a9199b6913c1",
+    "course_key": "A4",
+    "lesson_key": "A4-overview",
+    "slug": "A4-overview",
+    "title": "A4 | Suspension & Steering - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "93dbcda9-5bb5-4857-8b7e-66eb16392d82",
+    "course_key": "A4",
+    "lesson_key": "A4-procedure",
+    "slug": "A4-procedure",
+    "title": "A4 | Suspension & Steering - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "35764552-beb2-45de-9e55-fbddcce6eb40",
+    "course_key": "A4",
+    "lesson_key": "A4-review",
+    "slug": "A4-review",
+    "title": "A4 | Suspension & Steering - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  },
+  {
+    "id": "420bf45f-73fa-4cf9-9176-33935eb9287e",
+    "course_key": "A5",
+    "lesson_key": "A5-diagnosis",
+    "slug": "A5-diagnosis",
+    "title": "A5 | Brakes - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "b42f24f4-2f90-47a3-9e1a-fdceefaccad9",
+    "course_key": "A5",
+    "lesson_key": "A5-overview",
+    "slug": "A5-overview",
+    "title": "A5 | Brakes - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "3f3c3a6c-3e97-46bf-8147-7780bf8aa134",
+    "course_key": "A5",
+    "lesson_key": "A5-procedure",
+    "slug": "A5-procedure",
+    "title": "A5 | Brakes - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "b619c226-05f1-4ede-bbaf-c2e795bdf150",
+    "course_key": "A5",
+    "lesson_key": "A5-review",
+    "slug": "A5-review",
+    "title": "A5 | Brakes - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  },
+  {
+    "id": "defd6b27-4d15-4583-960c-9e2297e21a5b",
+    "course_key": "A6",
+    "lesson_key": "A6-diagnosis",
+    "slug": "A6-diagnosis",
+    "title": "A6 | Electrical / Electronic Systems - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "0aa99e89-083d-4877-beef-f35e265409ca",
+    "course_key": "A6",
+    "lesson_key": "A6-overview",
+    "slug": "A6-overview",
+    "title": "A6 | Electrical / Electronic Systems - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "2e390670-ffad-41a7-83e6-a589e2fd1fe0",
+    "course_key": "A6",
+    "lesson_key": "A6-procedure",
+    "slug": "A6-procedure",
+    "title": "A6 | Electrical / Electronic Systems - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "74e42827-048b-424b-a35e-6fd20ce71fce",
+    "course_key": "A6",
+    "lesson_key": "A6-review",
+    "slug": "A6-review",
+    "title": "A6 | Electrical / Electronic Systems - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  },
+  {
+    "id": "fd83d87b-d1a5-41cd-9dae-ef6690ede60b",
+    "course_key": "A7",
+    "lesson_key": "A7-diagnosis",
+    "slug": "A7-diagnosis",
+    "title": "A7 | Heating & Air Conditioning - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "4d7aa5ba-3a48-4966-97e9-cbc8db6f3535",
+    "course_key": "A7",
+    "lesson_key": "A7-overview",
+    "slug": "A7-overview",
+    "title": "A7 | Heating & Air Conditioning - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "02a6f64b-781c-4f53-9cac-3c1e239abbc6",
+    "course_key": "A7",
+    "lesson_key": "A7-procedure",
+    "slug": "A7-procedure",
+    "title": "A7 | Heating & Air Conditioning - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "50bf03ec-309e-477a-8586-032413f74f11",
+    "course_key": "A7",
+    "lesson_key": "A7-review",
+    "slug": "A7-review",
+    "title": "A7 | Heating & Air Conditioning - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  },
+  {
+    "id": "508eaec2-3e4f-4f6d-8b7f-05db20ef2579",
+    "course_key": "A8",
+    "lesson_key": "A8-diagnosis",
+    "slug": "A8-diagnosis",
+    "title": "A8 | Engine Performance - Diagnostic Strategy",
+    "duration_target_seconds": 210
+  },
+  {
+    "id": "fe465596-e371-42b0-8320-3f560d0a5306",
+    "course_key": "A8",
+    "lesson_key": "A8-overview",
+    "slug": "A8-overview",
+    "title": "A8 | Engine Performance - Core Concepts",
+    "duration_target_seconds": 150
+  },
+  {
+    "id": "86084850-56ea-4ce6-b7de-6f6eec3d99bd",
+    "course_key": "A8",
+    "lesson_key": "A8-procedure",
+    "slug": "A8-procedure",
+    "title": "A8 | Engine Performance - Hands-On Procedure",
+    "duration_target_seconds": 240
+  },
+  {
+    "id": "4fef47a6-bc89-4827-aee4-b5e33ffcd87f",
+    "course_key": "A8",
+    "lesson_key": "A8-review",
+    "slug": "A8-review",
+    "title": "A8 | Engine Performance - Review & Knowledge Check",
+    "duration_target_seconds": 120
+  }
+]
