@@ -282,6 +282,9 @@ async function notFoundPage(request, env) {
 var index_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.hostname === "book.peacefulmotors.com" && ["GET", "HEAD"].includes(request.method)) {
+      return redirect("https://" + ROOT_HOST + "/book" + url.search, 301);
+    }
     const specialHostPage = SPECIAL_HOST_PAGES.get(url.hostname);
     if (url.hostname === BOOKING_PRODUCT_HOST && ["GET", "HEAD"].includes(request.method)) {
       const legal = url.pathname.toLowerCase().match(/^\/(privacy|terms|disclaimer|cookies)(?:\/|\.html)?$/);
