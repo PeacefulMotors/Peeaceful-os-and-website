@@ -63,23 +63,24 @@ document.body.appendChild(mobileDock);
 const BOOK_PHONE_NOTE = 'Call or text 314-919-7456.';
 const BOOKING_CATALOG = [
   { key: 'diagnostics', label: 'Diagnostics', items: [
-    ['Check-engine light or warning light', '$165-$295 diagnostic intake'],
-    ['No-start, battery, starter, or charging', '$95-$295 starter range'],
-    ['Electrical, drivability, or intermittent concern', '$295-$495 advanced diagnostic range'],
+    ['Check-engine light or warning light', '$110 diagnostic, credited in full if the repair is approved the same visit'],
+    ['No-start, battery, starter, or charging', '$110 diagnostic, then the posted labor rate plus parts'],
+    ['Electrical, drivability, or intermittent concern', '$110 diagnostic, then a written estimate'],
     ['Leak, noise, or vibration check', '$125-$245 inspection range'],
   ] },
   { key: 'mobile-repair', label: 'Mobile Mechanical Repair', items: [
     ['Brakes, pads, rotors, or brake noise', '$180-$320 labor per axle plus parts'],
-    ['Battery, alternator, starter, or belt', '$95-$295 labor plus parts'],
+    ['Battery, alternator, starter, or belt', 'Standard labor $125/hr plus parts'],
     ['Suspension or steering repair', '$180-$450 labor plus parts'],
-    ['Fluids, maintenance, or tune-up', '$95-$260 labor plus parts'],
-    ['Cooling system repair', 'Quoted after diagnosis; standard labor $150/hr plus parts'],
+    ['Fluids, maintenance, or tune-up', 'Standard labor $125/hr plus parts'],
+    ['Cooling system repair', 'Quoted after diagnosis; standard labor $125/hr plus parts'],
   ] },
   { key: 'inspection', label: 'Inspections', items: [
-    ['Essential inspection', '$89'],
-    ['Standard inspection', '$149'],
-    ['Comprehensive inspection', '$219'],
-    ['Pre-purchase vehicle inspection', '$149-$219 (Standard or Comprehensive)'],
+    ['Standard PPI', '$199'],
+    ['EV / Hybrid PPI', '$219'],
+    ['Exotic PPI', '$279'],
+    ['Classic PPI', '$289'],
+    ['RV PPI', '$399'],
   ] },
   { key: 'dashcam', label: 'Dash Cam / Vehicle Technology', kit: true, items: [
     ['Dash Cam Kit — Daily Driver Front ($335)', '$335 installed kit'],
@@ -93,31 +94,31 @@ const BOOKING_CATALOG = [
     ['Dash cam install', 'Help me choose; install-only from $129'],
   ] },
   { key: 'diesel', label: 'Diesel / Commercial', items: [
-    ['Diesel diagnostic', '$195/hr diagnostic intake'],
-    ['Truck or commercial repair visit', '$195/hr plus parts'],
-    ['Fleet downtime check', '$195/hr priority assessment'],
-    ['Fleet preventive maintenance visit', '$150/hr plus parts'],
+    ['Diesel diagnostic', '$165/hr, 1.5-hour minimum'],
+    ['Truck or commercial repair visit', '$165/hr plus parts, 1.5-hour minimum'],
+    ['Fleet downtime check', '$165/hr priority assessment, 1.5-hour minimum'],
+    ['Fleet preventive maintenance visit', '$125/hr plus parts'],
     ['Multi-unit fleet inspection', '$125-$225 per unit'],
-    ['Emergency fleet response', '$195/hr priority response'],
+    ['Emergency fleet response', '$165/hr priority response, 1.5-hour minimum'],
   ] },
   { key: 'records', label: 'Estimates / Documentation', items: [
-    ['Photo estimate documentation', '$89-$165'],
+    ['Photo estimate documentation', 'Quoted before work. Not a diagnostic.'],
     ['Insurance or warranty claim support', '$125-$245'],
     ['Repair plan review', '$125-$250'],
     ['Shop process or estimate review', '$125-$250'],
   ] },
   { key: 'small-engine', label: 'Small Engine', items: [
-    ['Mower, generator, or small motor diagnostic', '$80-$165 intake'],
-    ['Tune-up or maintenance', '$95-$225 plus parts'],
-    ['No-start or fuel concern', '$95-$225 plus parts'],
+    ['Mower, generator, or small motor diagnostic', '$80/hr small-engine labor'],
+    ['Tune-up or maintenance', '$80/hr small-engine labor plus parts'],
+    ['No-start or fuel concern', '$80/hr small-engine labor plus parts'],
   ] },
   { key: 'warranty', label: 'Warranty / Follow-up', items: [
-    ['Warranty concern review', '$95-$195'],
-    ['Documentation and diagnosis support', '$165-$295'],
+    ['Warranty concern review', 'Reviewed at the posted labor rate'],
+    ['Documentation and diagnosis support', '$110 diagnostic, then a written estimate'],
     ['Follow-up on a previous Peaceful Motors repair', 'Reviewed under the Peaceful Motors warranty terms'],
   ] },
   { key: 'other', label: 'Other', items: [
-    ['Not sure what I need', 'Starts with Diagnostics Level 1, $165 (up to 1 hour)'],
+    ['Not sure what I need', 'Starts with a $110 diagnostic. Credited in full if the repair is approved the same visit.'],
   ] },
 ];
 const BOOKING_ALIASES = { diagnostics: 'diagnostics', 'mobile-repair': 'mobile-repair', repair: 'mobile-repair', inspection: 'inspection', inspections: 'inspection', diesel: 'diesel', fleet: 'diesel', 'small-engine': 'small-engine', records: 'records', consulting: 'records', dashcam: 'dashcam', 'dash-cam': 'dashcam', dashkit: 'dashcam', warranty: 'warranty', other: 'other', 'not-sure': 'other' };

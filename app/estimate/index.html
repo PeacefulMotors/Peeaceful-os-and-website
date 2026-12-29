@@ -112,23 +112,21 @@ const CONFIG = {
   DRAFT_KEY: 'pm_estimate_builder_draft_v1',
   VPIC: 'https://vpic.nhtsa.dot.gov/api/vehicles'
 };
-/* Posted prices. Source: https://peacefulmotors.com/prices (read 7 Dec 2026). Do not edit without checking that page. */
+/* Posted prices. Source: https://peacefulmotors.com/prices. Owner decision 29 Dec 2026. */
 const POSTED = {
   laborRates: [
-    {key:'standard', label:'Standard labor', rate:150, note:'Domestic and mainstream import'},
-    {key:'european', label:'European', rate:175, note:'BMW, Mercedes, Audi, VW, Volvo, Porsche'},
-    {key:'diesel', label:'Diesel / commercial', rate:195, note:'2-hour minimum, $390 floor'},
-    {key:'diesel_ah', label:'Diesel after hours / weekends / holidays', rate:265, note:''},
-    {key:'exotic', label:'Exotic', rate:275, note:''},
+    {key:'standard', label:'Standard labor', rate:125, note:'Domestic and mainstream import'},
+    {key:'european', label:'European', rate:155, note:'BMW, Mercedes, Audi, VW, Volvo, Porsche'},
+    {key:'diesel', label:'Diesel / commercial', rate:165, note:'1.5-hour minimum, $247.50 floor'},
+    {key:'diesel_ah', label:'Diesel after hours / weekends / holidays', rate:231, note:''},
+    {key:'exotic', label:'Exotic', rate:225, note:'Not a homepage rate'},
     {key:'small', label:'Small engine', rate:80, note:''}
   ],
-  afterHoursUplift: 0.40,          /* "Most eligible after-hours work adds 40% labor. Diesel uses $265/hr." */
-  dieselMinHours: 2, dieselFloor: 390,
+  afterHoursUplift: 0.40,          /* 40% labor. Standard after hours $175. Diesel after hours $231. */
+  dieselMinHours: 1.5, dieselFloor: 247.50,
   services: [
-    {group:'Diagnostics', name:'Diagnostic Level 1 (up to 1 hr)', price:165},
-    {group:'Diagnostics', name:'Diagnostic Level 2 (up to 2 hr)', price:295},
-    {group:'Diagnostics', name:'Diagnostic Level 3 (up to 3 hr)', price:495},
-    {group:'Diagnostics', name:'Diagnostic credit (related repair approved)', price:-40},
+    {group:'Diagnostics', name:'Diagnostic (credited in full if the repair is approved the same visit)', price:110},
+    {group:'Diagnostics', name:'Diagnostic credit, full amount, same-visit repair approved', price:-110},
     {group:'Inspections', name:'Standard PPI', price:199},
     {group:'Inspections', name:'EV / Hybrid PPI', price:219},
     {group:'Inspections', name:'Exotic PPI', price:279},
@@ -231,7 +229,7 @@ const EXOTIC_MAKES = ['FERRARI','LAMBORGHINI','MCLAREN','BENTLEY','ROLLS-ROYCE',
     <section class="card" id="rateCard">
       <h2><span><span class="step">Step 7</span><br>Rates and fees</span></h2>
       <label for="rateKey">Labor rate</label><select id="rateKey"></select>
-      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600;min-height:44px"><input type="checkbox" id="afterHours" style="width:22px;min-height:22px"> After hours (adds 40% labor; diesel uses $265/hr)</label>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600;min-height:44px"><input type="checkbox" id="afterHours" style="width:22px;min-height:22px"> After hours (adds 40% labor; diesel uses $231/hr)</label>
       <div class="row"><div><label for="taxPct">Tax % (parts)</label><input id="taxPct" type="number" inputmode="decimal" step="0.001" value="0"></div>
       <div><label for="supplies">Shop supplies / fees $</label><input id="supplies" type="number" inputmode="decimal" step="0.01" value="0"></div></div>
       <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600;min-height:44px"><input type="checkbox" id="taxLabor" style="width:22px;min-height:22px"> Also tax labor and services</label>
@@ -327,7 +325,7 @@ function rateInfo(){
   const base = (POSTED.laborRates.find(r => r.key === key) || POSTED.laborRates[0]);
   let rate = base.rate, why = base.label + ' ' + money(base.rate) + '/hr';
   if ($('afterHours').checked) {
-    if (key === 'diesel' || key === 'diesel_ah') { rate = 265; why = 'Diesel after hours ' + money(265) + '/hr'; }
+    if (key === 'diesel' || key === 'diesel_ah') { rate = 231; why = 'Diesel after hours ' + money(231) + '/hr'; }
     else { rate = r2(base.rate * (1 + POSTED.afterHoursUplift)); why = base.label + ' ' + money(base.rate) + ' x 1.40 after hours = ' + money(rate) + '/hr'; }
   }
   return { key, rate, why, base };
@@ -338,7 +336,7 @@ function suggestRateForMake(make){
   let key = 'standard';
   if (EURO_MAKES.includes(m)) key = 'european';
   else if (EXOTIC_MAKES.includes(m)) key = 'exotic';
-  if ($('rateKey').value !== key) { $('rateKey').value = key; setMsg('ymmMsg', key === 'standard' ? '' : 'Rate set to ' + (key === 'european' ? 'European $175/hr' : 'Exotic $275/hr') + ' for ' + make + '. Change it in Rates if needed.'); render(); }
+  if ($('rateKey').value !== key) { $('rateKey').value = key; setMsg('ymmMsg', key === 'standard' ? '' : 'Rate set to ' + (key === 'european' ? 'European $155/hr' : 'Exotic $225/hr') + ' for ' + make + '. Change it in Rates if needed.'); render(); }
 }
 
 /* ---------- lines ---------- */

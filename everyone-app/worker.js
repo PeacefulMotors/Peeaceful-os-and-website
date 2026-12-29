@@ -265,7 +265,7 @@ function pmxEnhance(text, host, path) {
     }
     if (home) {
       out = pmxReplace(out, "<body>", '<body class="pmx-inspect-home">');
-      var facts = '<div class="pmx-facts" aria-label="Pricing, service area, and approval policy"><p><strong>Service area:</strong> Greater St. Louis (Missouri and Illinois)</p><div class="pmx-prices"><a href="https://peacefulmotors.com/prices"><b>Standard repair</b> $150/hr</a><a href="https://peacefulmotors.com/prices"><b>European</b> $175/hr</a><a href="https://peacefulmotors.com/prices"><b>Diesel</b> $195/hr <small>(2-hr min)</small></a><a href="https://peacefulmotors.com/prices"><b>Diagnostics L1</b> $165</a><a href="/book?service=standard_ppi"><b>PPI</b> from $199</a><a href="https://peacefulmotors.com/dashkit"><b>Dash Cams</b> from $129</a></div><p><strong>Written approval before any work</strong></p></div>';
+      var facts = '<div class="pmx-facts" aria-label="Pricing, service area, and approval policy"><p><strong>Service area:</strong> Greater St. Louis (Missouri and Illinois)</p><div class="pmx-prices"><a href="https://peacefulmotors.com/prices"><b>Standard repair</b> $125/hr</a><a href="https://peacefulmotors.com/prices"><b>European</b> $155/hr</a><a href="https://peacefulmotors.com/prices"><b>Diesel</b> $165/hr <small>(1.5-hr min)</small></a><a href="https://peacefulmotors.com/prices"><b>Diagnostic</b> $110</a><a href="/book?service=standard_ppi"><b>PPI</b> from $199</a><a href="https://peacefulmotors.com/dashkit"><b>Dash Cams</b> from $129</a></div><p><strong>Written approval before any work</strong></p></div>';
       out = pmxReplace(out, '<div class="hero-actions">', facts + '<div class="hero-actions">');
 
       var links = {

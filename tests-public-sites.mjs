@@ -62,7 +62,7 @@ for (const name of ['privacy.html', 'terms.html', 'disclaimer.html', 'limits-and
 }
 for (const name of ['app.js', 'call-links.js']) new vm.Script(read(new URL(name, pub)), { filename: name });
 
-const facts = ['$150/hr', '$175/hr', '$195/hr', '$165', '$199', 'Greater St. Louis (Missouri and Illinois)', 'Written approval before any work'];
+const facts = ['$125/hr', '$155/hr', '$165/hr', '$110', '$199', 'Greater St. Louis (Missouri and Illinois)', 'Written approval before any work'];
 const home = read(new URL('index.html', pub));
 for (const f of facts) assert(home.includes(f), 'Motors home: ' + f);
 assert(read(new URL('dashcam.html', pub)).includes('/book?service=dashcam'));

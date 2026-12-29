@@ -100,7 +100,7 @@ Stripe products and links below were checked read-only on December 29, 2026. No 
 | Diagnostics Level 1 | $165 | https://buy.stripe.com/9B65kDgBDdjf9se4oEbo40o |
 | Standard pre-purchase inspection | $199 | https://book.stripe.com/9B6dR94SVa736g208obo40v |
 | All other published Peaceful Inspect options | As published on Inspect | https://inspect.peacefulmotors.com/#services |
-| Mobile repair | Standard $150/hr, European $175/hr, Diesel $195/hr with a two-hour minimum | Book at https://peacefulmotors.com/book?service=mobile-repair. No fixed mobile-labor payment link exists. If Frederick wants one, create a Mobile Repair product in Stripe only after choosing how to charge; use Stripe's custom amount option for the approved invoice, or continue billing after written approval. |
+| Mobile repair | Standard $125/hr, European $155/hr, Diesel $165/hr with a 1.5-hour minimum | Book at https://peacefulmotors.com/book?service=mobile-repair. No fixed mobile-labor payment link exists. If Frederick wants one, create a Mobile Repair product in Stripe only after choosing how to charge; use Stripe's custom amount option for the approved invoice, or continue billing after written approval. |
 | Shop car repair booking hold | $50 | https://book.stripe.com/00wfZhgBDcfb8oa7AQbo40p, shop car repair only; left only where it already existed |
 | Peaceful Academy Pro | $49/month | https://buy.stripe.com/5kQdR91GJ0wt0VI7AQbo40Q |
 | Peaceful Academy Shop | $99/month | https://buy.stripe.com/eVq7sL8574MJfQCdZebo40R |
