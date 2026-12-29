@@ -328,6 +328,7 @@ function rateInfo(){
     if (key === 'diesel' || key === 'diesel_ah') { rate = 231; why = 'Diesel after hours ' + money(231) + '/hr'; }
     else { rate = r2(base.rate * (1 + POSTED.afterHoursUplift)); why = base.label + ' ' + money(base.rate) + ' x 1.40 after hours = ' + money(rate) + '/hr'; }
   }
+  rate = Number(rate) > 0 ? Number(rate) : 125;
   return { key, rate, why, base };
 }
 function suggestRateForMake(make){
@@ -388,7 +389,7 @@ function render(){
   $('linesEmpty').classList.toggle('hidden', STATE.lines.length > 0);
   let rows = '';
   rows += '<tr><td>Labor ('+t.laborHours.toFixed(2)+' h x '+money(t.rate)+')</td><td>'+money(t.labor)+'</td></tr>';
-  if (t.dieselAdj) rows += '<tr><td>Diesel 2 h minimum ($390 floor) adjustment</td><td>'+money(t.dieselAdj)+'</td></tr>';
+  if (t.dieselAdj) rows += '<tr><td>Diesel 1.5 h minimum ($247.50 floor) adjustment</td><td>'+money(t.dieselAdj)+'</td></tr>';
   rows += '<tr><td>Posted services</td><td>'+money(t.services)+'</td></tr>';
   rows += '<tr><td>Parts</td><td>'+money(t.parts)+'</td></tr>';
   rows += '<tr><td>Shop supplies / fees</td><td>'+money(t.fees)+'</td></tr>';
@@ -685,7 +686,7 @@ async function saveToShop(){
       else if (l.kind === 'part') rows.push(Object.assign(base, { line_kind:'part', operation:'Repl', part_number: l.partNo || null, qty: num(l.qty), cost_each: num(l.cost), cost_total: r2(num(l.qty) * num(l.cost)), price_each: num(l.price), sell_total: lineAmount(l, 0), taxable: true, part_source: 'manual', service_group: 'Parts' }));
       else rows.push(Object.assign(base, { line_kind:'service', operation:'R&I', qty: num(l.qty), price_each: num(l.price), sell_total: lineAmount(l, 0), taxable: $('taxLabor').checked, service_group: 'Posted services', price_source: 'peacefulmotors.com/prices' }));
     });
-    if (t.dieselAdj) rows.push({ job_id: job.id, line_no: ++n, line_kind:'fee', operation:'Note', description:'Diesel 2 h minimum ($390 floor) adjustment', qty:1, price_each:t.dieselAdj, sell_total:t.dieselAdj, taxable: $('taxLabor').checked, created_by: me });
+    if (t.dieselAdj) rows.push({ job_id: job.id, line_no: ++n, line_kind:'fee', operation:'Note', description:'Diesel 1.5 h minimum ($247.50 floor) adjustment', qty:1, price_each:t.dieselAdj, sell_total:t.dieselAdj, taxable: $('taxLabor').checked, created_by: me });
     if (t.fees) rows.push({ job_id: job.id, line_no: ++n, line_kind:'fee', operation:'Note', description:'Shop supplies / fees', qty:1, price_each:t.fees, sell_total:t.fees, taxable:false, created_by: me });
     if (t.discount) rows.push({ job_id: job.id, line_no: ++n, line_kind:'discount', operation:'Note', description:'Discount', qty:1, price_each:-t.discount, sell_total:-t.discount, taxable:false, created_by: me });
     setMsg('saveMsg', 'Saving ' + rows.length + ' lines...');

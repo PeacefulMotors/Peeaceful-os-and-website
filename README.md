@@ -97,7 +97,7 @@ Stripe products and links below were checked read-only on December 29, 2026. No 
 |---|---|---|
 | Dash cam installation and kits | Install-only from $129; complete kits $335 to $845 | https://peacefulmotors.com/dashkit, with the eight existing active Stripe links |
 | Dash cam appointment request | Existing booking flow | https://peacefulmotors.com/book?service=dashcam |
-| Diagnostics Level 1 | $165 | https://buy.stripe.com/9B65kDgBDdjf9se4oEbo40o |
+| Diagnostic | $110, credited in full if the repair is approved the same visit | https://peacefulmotors.com/book or call/text 314-919-7456. Missing Stripe product: create **Diagnostic**, one-time price **$110 USD**, in the live Peaceful Motors Stripe account. The former $165 diagnostic link is retired and must not be offered as current. |
 | Standard pre-purchase inspection | $199 | https://book.stripe.com/9B6dR94SVa736g208obo40v |
 | All other published Peaceful Inspect options | As published on Inspect | https://inspect.peacefulmotors.com/#services |
 | Mobile repair | Standard $125/hr, European $155/hr, Diesel $165/hr with a 1.5-hour minimum | Book at https://peacefulmotors.com/book?service=mobile-repair. No fixed mobile-labor payment link exists. If Frederick wants one, create a Mobile Repair product in Stripe only after choosing how to charge; use Stripe's custom amount option for the approved invoice, or continue billing after written approval. |

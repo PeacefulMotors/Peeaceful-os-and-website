@@ -160,8 +160,8 @@ const ASE_TRACK = [
   ["A5 — Brakes", "The highest-volume cert for this shop. Study focus: hydraulic theory and pedal-feel diagnosis, measuring rotors and drums against spec instead of eyeballing, brake noise root causes, ABS wheel-speed sensor testing, electronic parking brake service procedures, and brake fluid testing/flush intervals. Every tech writing brake estimates should hold this one — it's the cert customers understand instantly.", "2 years hands-on (1 with training)"],
   ["A6 — Electrical / Electronic Systems", "Study focus: voltage drop testing (the skill that separates parts-changers from diagnosticians), reading wiring diagrams, parasitic draw hunting, charging and starting system testing in the correct order, ground circuit faults, and network/CAN basics — why one dead module can take down three systems. Pairs directly with our audio/electronics install work.", "2 years hands-on (1 with training)"],
   ["A7 — Heating & Air Conditioning", "Study focus: pressure readings and what each pair means, refrigerant identification and why cross-contamination wrecks equipment, EPA 609 certification (legally required to buy and handle refrigerant — get this FIRST), compressor clutch vs. internal failure, blend door and actuator diagnosis, and heater core flow testing. Note: 609 is a separate EPA credential from this ASE cert — we require 609 before any tech touches a charged system.", "2 years hands-on (1 with training)"],
-  ["A8 — Engine Performance", "The driveability cert. Study focus: five-gas theory and what each reading points to, fuel trim interpretation (the fastest window into an engine's health), misfire isolation, ignition system scope patterns, O2/AF sensor behavior, EVAP system logic, and catalytic converter efficiency diagnosis. This is the cert behind our diagnostic tiers — it's how the $95/$150/$295 levels earn their prices.", "2 years hands-on (1 with training)"],
-  ["A9 — Light Vehicle Diesel Engines", "Our $225/hr flag says diesel — this cert backs it up. Study focus: high-pressure common rail theory and safety (never crack a live HP line), glow plug system diagnosis, DPF regeneration logic and why deleted trucks are refused, DEF/SCR system faults, turbo diagnosis (boost leaks vs. actuator vs. bearing), and hard-start diagnosis order on a diesel. The 2-hour minimum exists because diesel diagnosis done right takes real time — this module is why.", "2 years hands-on (1 with training)"],
+  ["A8 — Engine Performance", "The driveability cert. Study focus: five-gas theory and what each reading points to, fuel trim interpretation (the fastest window into an engine's health), misfire isolation, ignition system scope patterns, O2/AF sensor behavior, EVAP system logic, and catalytic converter efficiency diagnosis. This cert supports our $110 diagnostic, credited in full if the repair is approved the same visit.", "2 years hands-on (1 with training)"],
+  ["A9 — Light Vehicle Diesel Engines", "Our $165/hr flag says diesel — this cert backs it up. Study focus: high-pressure common rail theory and safety (never crack a live HP line), glow plug system diagnosis, DPF regeneration logic and why deleted trucks are refused, DEF/SCR system faults, turbo diagnosis (boost leaks vs. actuator vs. bearing), and hard-start diagnosis order on a diesel. The 1.5-hour minimum exists because diesel diagnosis done right takes real time — this module is why.", "2 years hands-on (1 with training)"],
   ["C1 — Automobile Service Consultant", "The service-writer cert — built for the front of the house, no wrench time required. Study focus: translating tech findings into customer language, estimate construction and presentation, warranty and authorization law basics, telephone and complaint-handling skill, and shop workflow management. For a writer who didn't come up under a hood, this is the credential that says: I speak both languages.", "2 years service-consultant experience (1 with training)"],
   ["Master Technician path", "Hold A1 through A8 simultaneously and ASE recognizes Master Automobile Technician status. Realistic order for this shop's work mix: A5 brakes → A4 suspension → A6 electrical → A8 performance → A7 HVAC (with EPA 609 first) → A1 engine → A3 manual → A2 automatic — then A9 to match the diesel flag. Certs renew every 5 years; the owner tracks expiration dates in the crew matrix below.", "A1–A8 all current"],
 ];
@@ -205,8 +205,7 @@ const CONDITIONS = ["OEM", "Aftermarket", "Recycled"];
 // Peaceful Motors service menu — flat items use your set price; hourly items
 // price at the active area's labor rate. Edit freely to match your website menu.
 const SERVICE_MENU = [
-  { label: "Mobile Diagnostic Visit (incl. 1 hr — $40 credits toward repair)", flat: 100 },
-  { label: "Level 2 Full Diagnosis ($40 credits toward repair)", flat: 150 },
+  { label: "Diagnostic ($110 credited in full if repair approved same visit)", flat: 110 },
   { label: "Front brake pads & rotors", hrs: 1.5, group: "mechanical" },
   { label: "Rear brake pads & rotors", hrs: 1.5, group: "mechanical" },
   { label: "A/C evac & recharge", hrs: 1.5, group: "mechanical" },
@@ -1356,14 +1355,14 @@ export default function PeacefulEstimate() {
   // Shop settings. Declared before rateNum and the shopSupplyFee memo because
   // both read from it during render - a later declaration puts them in the
   // temporal dead zone and crashes the whole app to a blank screen on load.
-  const [settings, setSettings] = useState({ requireSig: false, defaultMarkup: "40", defaultRate: "150", defaultEmail: "", stripeLink: "", altPayName: "", altPayLink: "", klarnaLink: "https://www.klarna.com/us/business/", reviewLink: "https://g.page/r/CatNfmPVETgsEAE/review", locationOn: false, guidesOn: false, guideSubs: {}, zipMarkups: [], smsFrom: "", shopEmail: "",
+  const [settings, setSettings] = useState({ requireSig: false, postedRatesVersion: "2026-12-29", defaultMarkup: "40", defaultRate: "125", defaultEmail: "", stripeLink: "", altPayName: "", altPayLink: "", klarnaLink: "https://www.klarna.com/us/business/", reviewLink: "https://g.page/r/CatNfmPVETgsEAE/review", locationOn: false, guidesOn: false, guideSubs: {}, zipMarkups: [], smsFrom: "", shopEmail: "",
     shopId: "", dpMethod: "percent", dpRate: "50", recordRetentionYears: "3", requireShopApproval: false, shopApprovalStatus: "approved", vendorAccounts: {},
     reqFields: { techOnStart: true, vehicleVin: true, vehicleYMM: true, customerPhone: true, customerAddress: false, allowDeclined: true },
-    laborRates: [{ name: "Standard", rate: "150" }, { name: "European", rate: "170" }, { name: "Diesel", rate: "225" }, { name: "Small Engine / Mower", rate: "80" }],
+    laborRates: [{ name: "Standard", rate: "125" }, { name: "European", rate: "155" }, { name: "Diesel", rate: "165" }, { name: "Exotic", rate: "225" }, { name: "Small Engine / Mower", rate: "80" }],
     // Make-based rate rules: when the vehicle field contains the match word,
     // the estimate's labor rate auto-sets to that rate (only if the writer
     // hasn't already hand-picked a different one). Editable in Admin.
-    rateRules: [{ match: "BMW", rate: "170" }, { match: "MINI", rate: "170" }, { match: "Mercedes", rate: "170" }, { match: "Diesel", rate: "225" }],
+    rateRules: [{ match: "BMW", rate: "155" }, { match: "Mercedes", rate: "155" }, { match: "Audi", rate: "155" }, { match: "Volkswagen", rate: "155" }, { match: "Volvo", rate: "155" }, { match: "Porsche", rate: "155" }, { match: "Diesel", rate: "165" }, { match: "Ferrari", rate: "225" }, { match: "Lamborghini", rate: "225" }, { match: "McLaren", rate: "225" }, { match: "Bentley", rate: "225" }, { match: "Rolls-Royce", rate: "225" }, { match: "Aston Martin", rate: "225" }, { match: "Maserati", rate: "225" }],
     salesTax: { labor: "0", parts: "9.679", hazmat: "0" },
     discountLimits: { labor: "15", parts: "15" },
     paymentTypes: ["Cash", "Check", "Credit/Debit Card", "Apple Pay", "Google Pay", "Cash App Pay", "Klarna"],
@@ -1383,7 +1382,7 @@ export default function PeacefulEstimate() {
   // settings before its useState is the exact crash that once blanked this
   // whole app (temporal dead zone), so order here is load-bearing.
   const C = settings.nightMode ? C_NIGHT : C_DAY;
-  const rateNum = parseFloat(areas[activeArea]?.rate) || parseFloat(settings.defaultRate) || 0;
+  const rateNum = (parseFloat(areas[activeArea]?.rate) > 0 ? parseFloat(areas[activeArea]?.rate) : 0) || (parseFloat(settings.defaultRate) > 0 ? parseFloat(settings.defaultRate) : 0) || 125;
   // Make-based rate auto-apply: "the system is supposed to change to 170 for
   // BMWs" — and now it does. If the vehicle matches a rule and the current
   // area is still on the default rate (writer hasn't hand-picked one), the
@@ -1395,7 +1394,7 @@ export default function PeacefulEstimate() {
     const rule = (settings.rateRules || []).find((ru) => ru.match && ymm.includes(String(ru.match).toLowerCase()));
     if (!rule) { setAutoRateNote(""); return; }
     const cur = String(areas[activeArea]?.rate || "");
-    const def = String(settings.defaultRate || "150");
+    const def = String(settings.defaultRate || "125");
     if (cur === String(rule.rate)) { setAutoRateNote("Rate auto-set to $" + rule.rate + "/hr — vehicle matched \"" + rule.match + "\"."); return; }
     if (!cur || cur === def) {
       setAreas((as) => as.map((a, j) => j === activeArea ? { ...a, rate: String(rule.rate) } : a));
@@ -1626,6 +1625,24 @@ Warranty: 12 months / 12,000 miles, parts & labor.`;
     const r = await store.get("settings:shop");
     if (r) { try {
       const d = JSON.parse(r.value);
+      if (d.postedRatesVersion !== "2026-12-29") {
+        if (!d.defaultRate || Number(d.defaultRate) === 150) d.defaultRate = "125";
+        const oldRates = { "Standard": [["150"], "125"], "European": [["170", "175", "185"], "155"], "Diesel": [["195", "225"], "165"], "Exotic": [["275"], "225"] };
+        if (Array.isArray(d.laborRates)) {
+          d.laborRates = d.laborRates.map((x) => {
+            const m = oldRates[x.name];
+            return m && m[0].includes(String(x.rate)) ? { ...x, rate: m[1] } : x;
+          });
+          if (!d.laborRates.some((x) => x.name === "Exotic")) d.laborRates.push({ name: "Exotic", rate: "225" });
+        }
+        if (Array.isArray(d.rateRules)) d.rateRules = d.rateRules.map((x) => {
+          const euro = ["BMW", "MINI", "Mercedes", "Audi", "Volkswagen", "Volvo", "Porsche"].includes(x.match);
+          if (euro && ["170", "175", "185"].includes(String(x.rate))) return { ...x, rate: "155" };
+          if (x.match === "Diesel" && ["195", "225"].includes(String(x.rate))) return { ...x, rate: "165" };
+          return x;
+        });
+        d.postedRatesVersion = "2026-12-29";
+      }
       setSettings((s) => ({ ...s, ...d }));
       if (d.defaultRate) setAreas((a) => a.map((x) => x.rate ? x : { ...x, rate: d.defaultRate }));
     } catch (e) {} }
@@ -2546,7 +2563,7 @@ const FIXES_SEED = [
         if (p && p.causes && p.causes.length) d = { causes: p.causes.slice(0, 3), lo: Number(p.lo) || d.lo, hi: Number(p.hi) || d.hi };
       }
     } catch (e) {}
-    const msg = "Hi " + (bk.name || "there") + " — got your request about your " + (bk.vehicle || "vehicle") + ". From what you described, the usual suspects are: " + d.causes.join(", ") + ". Ballpark " + money(d.lo) + "–" + money(d.hi) + " parts + labor; exact written estimate after we look (diagnostic from $95, with $40 credited to the repair). Want us out " + (bk.date || "this week") + (bk.time ? " at " + bk.time : "") + "? Reply YES to confirm. — " + BRAND.name + " " + BRAND.phone + " (Reply STOP to opt out)";
+    const msg = "Hi " + (bk.name || "there") + " — got your request about your " + (bk.vehicle || "vehicle") + ". From what you described, the usual suspects are: " + d.causes.join(", ") + ". Ballpark " + money(d.lo) + "–" + money(d.hi) + " parts + labor; exact written estimate after we look (diagnostic $110, credited in full if the repair is approved the same visit). Want us out " + (bk.date || "this week") + (bk.time ? " at " + bk.time : "") + "? Reply YES to confirm. — " + BRAND.name + " " + BRAND.phone + " (Reply STOP to opt out)";
     setReplyDraft({ key: bk.key, name: bk.name || "", phone: bk.phone || "", email: bk.email || "", pref: bk.pref || "text", causes: d.causes, lo: d.lo, hi: d.hi, msg });
   }
   async function sendDraftEmail() {
@@ -3080,7 +3097,7 @@ ${rows.filter((r) => r.desc).length ? `<div style="background:#F5EDE6;border-rad
             </select>
             {faq && <div className="text-xs text-neutral-700 mt-2">{
               faq === "hours" ? "Mon–Fri, 8:30 AM – 5:30 PM. Call or text " + BRAND.phone + " anytime." :
-              faq === "warranty" ? "12 months / 12,000 miles on parts & labor, whichever comes first." :
+              faq === "warranty" ? "24 months / 24,000 miles on qualifying repairs, whichever comes first." :
               faq === "pay" ? "All major cards (Stripe), Apple Pay, Google Pay, Cash App Pay, Klarna, or cash." :
               faq === "area" ? "Yes — we're mobile. Home, work, or roadside across the St. Louis metro." :
               faq === "deposit" ? "Booking holds a $50 non-refundable deposit — it's credited straight to your job, not an extra charge." :
@@ -3088,7 +3105,7 @@ ${rows.filter((r) => r.desc).length ? `<div style="background:#F5EDE6;border-rad
               faq === "inspection" ? "Yes — three tiers, $89 to $219, photo-documented with a written report. Ask about the Inspection tab when you book." :
               faq === "fleet" ? "Yes — CREW-5, FLEET-10, and FLEET-15 retainers with monthly inspections and priority scheduling. See the Fleet page." :
               faq === "community" ? "A free members' area to ask questions, learn from confirmed fixes, and message the shop — no repair required to join." :
-              faq === "diesel" ? "Yes — diesel and commercial work at $225/hr, 2-hour minimum." :
+              faq === "diesel" ? "Yes — diesel and commercial work at $165/hr, 1.5-hour minimum ($247.50)." :
               faq === "mower" ? "Yes — mowers and small engines are part of the regular rotation, not an afterthought." :
               "Text " + BRAND.phone + " anytime — a real person reads every message."
             }</div>}
@@ -4435,7 +4452,7 @@ ${rows.filter((r) => r.desc).length ? `<div style="background:#F5EDE6;border-rad
               </div>
               <div className="mt-3 pt-2 border-t border-neutral-300">
                 <div className="text-[12.5px] font-bold mb-1">Auto-rate by vehicle</div>
-                <div className="text-[11.5px] text-neutral-500 mb-2">When the vehicle contains the match word, the estimate's labor rate sets itself to this amount (the writer can still override by tapping a labor type). Example: BMW → 170.</div>
+                <div className="text-[11.5px] text-neutral-500 mb-2">When the vehicle contains the match word, the estimate's labor rate sets itself to this amount (the writer can still override by tapping a labor type). Example: BMW → 155.</div>
                 {(settings.rateRules || []).map((ru, i) => (
                   <div key={i} className="flex items-center gap-2 mb-1">
                     <input className={input + " flex-1"} placeholder="Match word (e.g. BMW)" value={ru.match} onChange={(e) => { const l = [...(settings.rateRules || [])]; l[i] = { ...l[i], match: e.target.value }; setSettings({ ...settings, rateRules: l }); }} />
